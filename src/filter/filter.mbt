@@ -1,0 +1,237 @@
+///|
+#derive(Eq, Debug)
+pub(all) struct SosSection {
+  b0 : Double
+  b1 : Double
+  b2 : Double
+  a0 : Double
+  a1 : Double
+  a2 : Double
+}
+
+///|
+pub fn convolve(a : ArrayView[Double], b : ArrayView[Double]) -> Array[Double] {
+  if a.length() == 0 || b.length() == 0 {
+    return []
+  }
+  let out = Array::make(a.length() + b.length() - 1, 0.0)
+  for i = 0; i < a.length(); i = i + 1 {
+    for j = 0; j < b.length(); j = j + 1 {
+      out[i + j] = out[i + j] + a[i] * b[j]
+    }
+  }
+  out
+}
+
+///|
+pub fn correlate(a : ArrayView[Double], b : ArrayView[Double]) -> Array[Double] {
+  if a.length() == 0 || b.length() == 0 {
+    return []
+  }
+  let n = b.length()
+  let rev = Array::make(n, 0.0)
+  for i = 0; i < n; i = i + 1 {
+    rev[i] = b[n - 1 - i]
+  }
+  convolve(a, rev[:])
+}
+
+///|
+pub fn firwin_lowpass(
+  numtaps : Int32,
+  cutoff_norm : Double,
+  win~ : @window.WindowKind = @window.WindowKind::Hamming,
+) -> Array[Double] {
+  if numtaps <= 0 {
+    return []
+  }
+  let w = @window.generate(win, numtaps, periodic=false)
+  let m = (numtaps - 1).to_double() * 0.5
+  let h : Array[Double] = []
+  let mut sum = 0.0
+  for i = 0; i < numtaps; i = i + 1 {
+    let x = i.to_double() - m
+    let sinc_v = if x == 0.0 {
+      cutoff_norm
+    } else {
+      @math.sin(@math.PI * cutoff_norm * x) / (@math.PI * x)
+    }
+    let val = sinc_v * w[i]
+    h.push(val)
+    sum = sum + val
+  }
+  if sum != 0.0 {
+    for i = 0; i < numtaps; i = i + 1 {
+      h[i] = h[i] / sum
+    }
+  }
+  h
+}
+
+///|
+pub fn biquad_lowpass(
+  cutoff_norm : Double,
+  q~ : Double = 0.7071067811865476,
+) -> SosSection {
+  let w0 = @math.PI * cutoff_norm
+  let cos_w0 = @math.cos(w0)
+  let alpha = @math.sin(w0) / (2.0 * q)
+  let a0 = 1.0 + alpha
+  let b1 = (1.0 - cos_w0) / a0
+  let b0 = b1 * 0.5
+  { b0, b1, b2: b0, a0: 1.0, a1: -2.0 * cos_w0 / a0, a2: (1.0 - alpha) / a0, }
+}
+
+///|
+pub fn biquad_highpass(
+  cutoff_norm : Double,
+  q~ : Double = 0.7071067811865476,
+) -> SosSection {
+  let w0 = @math.PI * cutoff_norm
+  let cos_w0 = @math.cos(w0)
+  let alpha = @math.sin(w0) / (2.0 * q)
+  let a0 = 1.0 + alpha
+  let b0 = (1.0 + cos_w0) * 0.5 / a0
+  {
+    b0,
+    b1: -(1.0 + cos_w0) / a0,
+    b2: b0,
+    a0: 1.0,
+    a1: -2.0 * cos_w0 / a0,
+    a2: (1.0 - alpha) / a0,
+  }
+}
+
+///|
+pub fn biquad_bandpass(cutoff_norm : Double, q~ : Double = 1.0) -> SosSection {
+  let w0 = @math.PI * cutoff_norm
+  let cos_w0 = @math.cos(w0)
+  let alpha = @math.sin(w0) / (2.0 * q)
+  let a0 = 1.0 + alpha
+  {
+    b0: alpha / a0,
+    b1: 0.0,
+    b2: -alpha / a0,
+    a0: 1.0,
+    a1: -2.0 * cos_w0 / a0,
+    a2: (1.0 - alpha) / a0,
+  }
+}
+
+///|
+pub fn butter_lowpass_sos(
+  order : Int32,
+  cutoff_norm : Double,
+) -> Array[SosSection] {
+  if order <= 0 {
+    return []
+  }
+  let k = @math.tan(@math.PI * cutoff_norm * 0.5)
+  let k2 = k * k
+  let sos : Array[SosSection] = []
+  let pairs = order / 2
+  for i = 0; i < pairs; i = i + 1 {
+    let angle = @math.PI * (2 * i + 1).to_double() / (2 * order).to_double() +
+      @math.PI * 0.5
+    let cos_p = @math.cos(angle)
+    // Analog pole s_k = cos(angle) + i*sin(angle), |s_k|^2 = 1
+    // Bilinear transform: (1 - 2*cos(angle)*k + k^2) * z^0 + ...
+    let a0 = 1.0 - 2.0 * cos_p * k + k2
+    let a1 = 2.0 * (k2 - 1.0) / a0
+    let a2 = (1.0 + 2.0 * cos_p * k + k2) / a0
+    let gain = k2 / a0
+    sos.push({ b0: gain, b1: 2.0 * gain, b2: gain, a0: 1.0, a1, a2, })
+  }
+  if order % 2 == 1 {
+    let a0 = 1.0 + k
+    let gain = k / a0
+    sos.push({
+      b0: gain,
+      b1: gain,
+      b2: 0.0,
+      a0: 1.0,
+      a1: (k - 1.0) / a0,
+      a2: 0.0,
+    })
+  }
+  sos
+}
+
+///|
+pub fn lfilter(
+  b : ArrayView[Double],
+  a : ArrayView[Double],
+  x : ArrayView[Double],
+) -> Array[Double] {
+  let n = x.length()
+  if n == 0 || b.length() == 0 || a.length() == 0 || a[0] == 0.0 {
+    return []
+  }
+  let a0 = a[0]
+  let y = Array::make(n, 0.0)
+  for i = 0; i < n; i = i + 1 {
+    let mut acc = 0.0
+    for j = 0; j < b.length(); j = j + 1 {
+      if i - j >= 0 {
+        acc = acc + b[j] / a0 * x[i - j]
+      }
+    }
+    for j = 1; j < a.length(); j = j + 1 {
+      if i - j >= 0 {
+        acc = acc - a[j] / a0 * y[i - j]
+      }
+    }
+    y[i] = acc
+  }
+  y
+}
+
+///|
+pub fn sosfilt(
+  sos : ArrayView[SosSection],
+  x : ArrayView[Double],
+) -> Array[Double] {
+  let mut cur : Array[Double] = []
+  for v in x {
+    cur.push(v)
+  }
+  for s in sos {
+    let inv_a0 = if s.a0 == 0.0 { 1.0 } else { 1.0 / s.a0 }
+    let b0 = s.b0 * inv_a0
+    let b1 = s.b1 * inv_a0
+    let b2 = s.b2 * inv_a0
+    let a1 = s.a1 * inv_a0
+    let a2 = s.a2 * inv_a0
+    let mut z1 = 0.0
+    let mut z2 = 0.0
+    let next = Array::make(cur.length(), 0.0)
+    for i = 0; i < cur.length(); i = i + 1 {
+      let xi = cur[i]
+      let yi = b0 * xi + z1
+      z1 = b1 * xi - a1 * yi + z2
+      z2 = b2 * xi - a2 * yi
+      next[i] = yi
+    }
+    cur = next
+  }
+  cur
+}
+
+///|
+pub fn filtfilt_sos(
+  sos : ArrayView[SosSection],
+  x : ArrayView[Double],
+) -> Array[Double] {
+  let fwd = sosfilt(sos, x)
+  let n = fwd.length()
+  let rev = Array::make(n, 0.0)
+  for i = 0; i < n; i = i + 1 {
+    rev[i] = fwd[n - 1 - i]
+  }
+  let bwd = sosfilt(sos, rev[:])
+  let out = Array::make(n, 0.0)
+  for i = 0; i < n; i = i + 1 {
+    out[i] = bwd[n - 1 - i]
+  }
+  out
+}

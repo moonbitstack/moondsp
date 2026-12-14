@@ -1,0 +1,21 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondsp/laws"
+
+// Values
+pub fn law_haar_even_len(Int32) -> Bool
+
+pub fn law_hop_positive(Int32, Int32) -> Bool
+
+pub fn law_resample_ratio_pos(Int32, Int32, Int32) -> Bool
+
+pub fn law_rfft_bin_count(Int32) -> Bool
+
+pub fn law_stft_frame_count(Int32, Int32, Int32) -> Bool
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

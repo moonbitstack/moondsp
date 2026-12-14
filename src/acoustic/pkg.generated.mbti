@@ -1,0 +1,31 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondsp/acoustic"
+
+// Values
+pub fn delta(ArrayView[Array[Double]]) -> Array[Array[Double]]
+
+pub fn dwt2_haar(ArrayView[Array[Double]]) -> (Array[Array[Double]], Array[Array[Double]], Array[Array[Double]], Array[Array[Double]])
+
+pub fn dwt_haar(ArrayView[Double]) -> (Array[Double], Array[Double])
+
+pub fn hz_to_mel(Double) -> Double
+
+pub fn idwt_haar(ArrayView[Double], ArrayView[Double]) -> Array[Double]
+
+pub fn mel_filterbank(Double, Int32, Int32, fmin? : Double, fmax? : Double) -> Array[Array[Double]]
+
+pub fn mel_to_hz(Double) -> Double
+
+pub fn melspectrogram(ArrayView[Double], Double, Int32, Int32, Int32) -> Array[Array[Double]]
+
+pub fn mfcc(ArrayView[Double], Double, Int32, Int32, Int32, Int32) -> Array[Array[Double]]
+
+pub fn yin_pitch(ArrayView[Double], Double, fmin? : Double, fmax? : Double) -> Double
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,22 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondsp/window"
+
+// Values
+pub fn generate(WindowKind, Int32, periodic? : Bool) -> Array[Double]
+
+// Errors
+
+// Types and methods
+pub(all) enum WindowKind {
+  Hann
+  Hamming
+  Blackman
+  BlackmanHarris
+  Kaiser(Double)
+  Tukey(Double)
+  Custom((Int32, Int32) -> Double)
+}
+
+// Type aliases
+
+// Traits

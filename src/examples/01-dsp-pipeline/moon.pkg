@@ -1,0 +1,6 @@
+import {
+  "moonbitstack/moondsp",
+  "moonbitlang/core/math",
+}
+
+pkgtype(kind: "executable")

@@ -1,0 +1,34 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondsp"
+
+import {
+  "moonbitstack/moondsp/filter",
+  "moonbitstack/moonnum",
+}
+
+// Values
+pub fn butter_lowpass_sos(Int32, Double) -> Array[@filter.SosSection]
+
+pub fn filtfilt_sos(ArrayView[@filter.SosSection], ArrayView[Double]) -> Array[Double]
+
+pub fn hamming(Int32, periodic? : Bool) -> Array[Double]
+
+pub fn hann(Int32, periodic? : Bool) -> Array[Double]
+
+pub fn istft(ArrayView[Array[@moonnum.Complex]], Int32, Int32, ArrayView[Double], length? : Int32) -> Array[Double]
+
+pub fn kaiser(Int32, Double, periodic? : Bool) -> Array[Double]
+
+pub fn mfcc(ArrayView[Double], Double, Int32, Int32, Int32, Int32) -> Array[Array[Double]]
+
+pub fn sosfilt(ArrayView[@filter.SosSection], ArrayView[Double]) -> Array[Double]
+
+pub fn stft(ArrayView[Double], Int32, Int32, ArrayView[Double]) -> Array[Array[@moonnum.Complex]]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

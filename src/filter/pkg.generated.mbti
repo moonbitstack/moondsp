@@ -1,0 +1,45 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondsp/filter"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moondsp/window",
+}
+
+// Values
+pub fn biquad_bandpass(Double, q? : Double) -> SosSection
+
+pub fn biquad_highpass(Double, q? : Double) -> SosSection
+
+pub fn biquad_lowpass(Double, q? : Double) -> SosSection
+
+pub fn butter_lowpass_sos(Int32, Double) -> Array[SosSection]
+
+pub fn convolve(ArrayView[Double], ArrayView[Double]) -> Array[Double]
+
+pub fn correlate(ArrayView[Double], ArrayView[Double]) -> Array[Double]
+
+pub fn filtfilt_sos(ArrayView[SosSection], ArrayView[Double]) -> Array[Double]
+
+pub fn firwin_lowpass(Int32, Double, win? : @window.WindowKind) -> Array[Double]
+
+pub fn lfilter(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Array[Double]
+
+pub fn sosfilt(ArrayView[SosSection], ArrayView[Double]) -> Array[Double]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct SosSection {
+  b0 : Double
+  b1 : Double
+  b2 : Double
+  a0 : Double
+  a1 : Double
+  a2 : Double
+}
+
+// Type aliases
+
+// Traits
