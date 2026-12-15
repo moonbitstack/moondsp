@@ -1,6 +1,6 @@
 ---
 name: moondsp
-description: 1D/2D DSP in MoonBit: windows, Butterworth/Biquad/SOS filters, STFT/ISTFT, Welch PSD, polyphase resampling, Mel/MFCC and Haar DWT.
+description: "1D/2D DSP in MoonBit: windows, Butterworth/Biquad/SOS filters, STFT/ISTFT, Welch PSD, polyphase resampling, Mel/MFCC and Haar DWT."
 ---
 
 # moondsp
