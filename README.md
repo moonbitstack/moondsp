@@ -14,3 +14,7 @@ test "readme_quick_start" {
   assert_eq(frames.length(), 3)
 }
 ```
+
+## Conformance
+
+- FFT, windowing, FIR/IIR filter, and STFT invariants proved in `src/laws` (`moon prove src/laws`) and cross-checked against `numpy`/`scipy.signal` (`scripts/verify_dsp_ref.py`).
