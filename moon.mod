@@ -11,11 +11,20 @@ license = "Apache-2.0"
 keywords = [
   "dsp",
   "signal-processing",
+  "window",
+  "fir",
+  "iir",
+  "biquad",
+  "sos",
   "fft",
   "stft",
-  "filter",
+  "psd",
+  "welch",
+  "resample",
+  "mel",
   "mfcc",
   "wavelet",
+  "filter",
   "moonbit",
 ]
 
