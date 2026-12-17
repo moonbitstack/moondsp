@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API reference — moondsp</title>
+  <meta name="description" content="Complete generated API reference for moondsp: every public declaration across the facade, window, filter, spectral, acoustic and laws packages.">
+  <meta name="theme-color" content="#070b09">
+  <script>(function(){try{var m=sessionStorage.getItem("moondsp.theme")||"system";var z=sessionStorage.getItem("moondsp.tz")||Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";var h=23;try{var p=new Intl.DateTimeFormat("en-GB",{hour:"numeric",hour12:false,timeZone:z}).formatToParts(new Date());var x=p.find(function(v){return v.type==="hour"});h=x?Number(x.value)%24:0}catch(e){}var sys=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;var t=m==="light"?"light":m==="dark"?"dark":m==="scheduled"?((h>=7&&h<19)?"light":"dark"):(sys?"dark":"light");document.documentElement.dataset.theme=t;document.documentElement.dataset.themeMode=m}catch(e){document.documentElement.dataset.theme="dark"}})();</script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><defs><linearGradient id='g' x1='12' y1='106' x2='116' y2='24' gradientUnits='userSpaceOnUse'><stop offset='0' stop-color='%230a5f45'/><stop offset='1' stop-color='%237cf3b9'/></linearGradient></defs><path d='M15 104C15 60 28 27 45 27C60 27 64 60 64 79C64 60 68 27 83 27C100 27 113 60 113 104' fill='none' stroke='url(%23g)' stroke-width='15' stroke-linecap='round'/><path d='M26 78C34 74 38 60 45 60C52 60 54 82 62 82C70 82 74 54 82 54C90 54 93 74 102 74' fill='none' stroke='%23ffb65c' stroke-width='5' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/instrument.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="faceplate-wrap">
+    <header class="faceplate shell">
+      <a class="brand" href="./index.html" aria-label="moondsp overview">
+        <img class="brand-mark" src="./assets/logo.svg" alt="" width="40" height="40">
+        <span class="brand-copy">
+          <span class="brand-model">MD-1 · Signal processor</span>
+          <span class="brand-name">moondsp</span>
+        </span>
+      </a>
+      <nav class="mode-bank" aria-label="Primary">
+        <a class="mode-key" href="./index.html"><span class="mode-led" aria-hidden="true"></span><span>Overview</span></a>
+        <a class="mode-key" href="./guide.html"><span class="mode-led" aria-hidden="true"></span><span>Guide</span></a>
+        <a class="mode-key" href="./api.html" aria-current="page"><span class="mode-led" aria-hidden="true"></span><span>API</span></a>
+        <a class="mode-key" href="./analyzer.html"><span class="mode-led" aria-hidden="true"></span><span>Analyzer</span></a>
+      </nav>
+      <div class="face-right">
+        <div class="theme-bank" role="group" aria-label="Theme mode">
+          <button type="button" class="theme-key" data-theme-opt="system" aria-pressed="true" title="Follow system theme" aria-label="Follow system theme">SYS</button>
+          <button type="button" class="theme-key" data-theme-opt="light" aria-pressed="false" title="Light theme" aria-label="Light theme">DAY</button>
+          <button type="button" class="theme-key" data-theme-opt="dark" aria-pressed="false" title="Dark theme" aria-label="Dark theme">NGT</button>
+          <button type="button" class="theme-key" data-theme-opt="scheduled" aria-pressed="false" title="Light 07:00-19:00, dark otherwise" aria-label="Scheduled theme, light from 07:00 to 19:00">SCH</button>
+        </div>
+        <a class="repo-link" href="https://github.com/moonbitstack/moondsp" aria-label="moondsp on GitHub">GitHub</a>
+      </div>
+    </header>
+  </div>
+
+  <main id="main" class="shell">
+    <header class="bay page-head">
+      <p class="eyebrow">Reference · generated from pkg.generated.mbti</p>
+      <h1>API reference</h1>
+      <p class="lede">Every public declaration exported by every published package, grouped by package and generated from the compiler's interface files and the <code>///</code> comments in source. Regenerate with <code>python3 scripts/gen_api.py</code>.</p>
+      <div class="api-summary">
+        <span><!--GEN_SUMMARY--></span>
+        <span>Source of truth: <code>pkg.generated.mbti</code> + <code>src/**/*.mbt</code></span>
+      </div>
+    </header>
+
+    <nav class="bay pkg-bay" aria-label="Packages">
+<!--GEN_PKG_BAY-->
+    </nav>
+
+    <div class="api-packages">
+<!--GEN_API-->
+    </div>
+  </main>
+
+  <footer class="footer-plate">
+    <div class="shell">
+      <div class="footer-grid">
+        <div class="foot-brand">
+          <img src="./assets/logo.svg" alt="" width="34" height="34">
+          <div><strong>moondsp</strong><span>MD-1 · Signal processing for MoonBit</span></div>
+        </div>
+        <div class="foot-cell">
+          <span class="foot-label">Repository</span>
+          <a href="https://github.com/moonbitstack/moondsp">github.com/moonbitstack/moondsp</a>
+          <span class="foot-label" style="margin-top:8px">Package</span>
+          <a href="https://mooncakes.io/docs/moonbitstack/moondsp">mooncakes.io/docs/moonbitstack/moondsp</a>
+        </div>
+        <div class="foot-cell foot-time">
+          <span class="foot-label">Time base</span>
+          <div class="tz-control" id="tz-control">
+            <button type="button" class="tz-button" id="tz-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="tz-list" title="Time zone"><span id="tz-label">UTC</span></button>
+            <div class="tz-pop" id="tz-pop" hidden>
+              <input class="tz-search" id="tz-search" type="search" placeholder="Filter IANA zones" aria-label="Filter time zones" autocomplete="off" spellcheck="false">
+              <ul class="tz-options" id="tz-list" role="listbox" aria-label="Time zone"></ul>
+            </div>
+          </div>
+          <span class="tz-clock" id="tz-clock">--:--:--</span>
+        </div>
+      </div>
+      <div class="foot-base">
+        <span>Build <span data-fact="version">v0.1.1</span> · <span data-fact="packages">6</span> packages · <span data-fact="declarations">43</span> declarations</span>
+        <span>API reference</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./scripts/instrument.js" defer></script>
+</body>
+</html>

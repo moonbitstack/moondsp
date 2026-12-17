@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guide — moondsp</title>
+  <meta name="description" content="A progressive guide to moondsp: windows, FIR and IIR filtering, STFT and PSD, polyphase resampling, Mel/MFCC features, Haar wavelets and proved laws.">
+  <meta name="theme-color" content="#070b09">
+  <script>(function(){try{var m=sessionStorage.getItem("moondsp.theme")||"system";var z=sessionStorage.getItem("moondsp.tz")||Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";var h=23;try{var p=new Intl.DateTimeFormat("en-GB",{hour:"numeric",hour12:false,timeZone:z}).formatToParts(new Date());var x=p.find(function(v){return v.type==="hour"});h=x?Number(x.value)%24:0}catch(e){}var sys=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;var t=m==="light"?"light":m==="dark"?"dark":m==="scheduled"?((h>=7&&h<19)?"light":"dark"):(sys?"dark":"light");document.documentElement.dataset.theme=t;document.documentElement.dataset.themeMode=m}catch(e){document.documentElement.dataset.theme="dark"}})();</script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><defs><linearGradient id='g' x1='12' y1='106' x2='116' y2='24' gradientUnits='userSpaceOnUse'><stop offset='0' stop-color='%230a5f45'/><stop offset='1' stop-color='%237cf3b9'/></linearGradient></defs><path d='M15 104C15 60 28 27 45 27C60 27 64 60 64 79C64 60 68 27 83 27C100 27 113 60 113 104' fill='none' stroke='url(%23g)' stroke-width='15' stroke-linecap='round'/><path d='M26 78C34 74 38 60 45 60C52 60 54 82 62 82C70 82 74 54 82 54C90 54 93 74 102 74' fill='none' stroke='%23ffb65c' stroke-width='5' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/instrument.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="faceplate-wrap">
+    <header class="faceplate shell">
+      <a class="brand" href="./index.html" aria-label="moondsp overview">
+        <img class="brand-mark" src="./assets/logo.svg" alt="" width="40" height="40">
+        <span class="brand-copy">
+          <span class="brand-model">MD-1 · Signal processor</span>
+          <span class="brand-name">moondsp</span>
+        </span>
+      </a>
+      <nav class="mode-bank" aria-label="Primary">
+        <a class="mode-key" href="./index.html"><span class="mode-led" aria-hidden="true"></span><span>Overview</span></a>
+        <a class="mode-key" href="./guide.html" aria-current="page"><span class="mode-led" aria-hidden="true"></span><span>Guide</span></a>
+        <a class="mode-key" href="./api.html"><span class="mode-led" aria-hidden="true"></span><span>API</span></a>
+        <a class="mode-key" href="./analyzer.html"><span class="mode-led" aria-hidden="true"></span><span>Analyzer</span></a>
+      </nav>
+      <div class="face-right">
+        <div class="theme-bank" role="group" aria-label="Theme mode">
+          <button type="button" class="theme-key" data-theme-opt="system" aria-pressed="true" title="Follow system theme" aria-label="Follow system theme">SYS</button>
+          <button type="button" class="theme-key" data-theme-opt="light" aria-pressed="false" title="Light theme" aria-label="Light theme">DAY</button>
+          <button type="button" class="theme-key" data-theme-opt="dark" aria-pressed="false" title="Dark theme" aria-label="Dark theme">NGT</button>
+          <button type="button" class="theme-key" data-theme-opt="scheduled" aria-pressed="false" title="Light 07:00-19:00, dark otherwise" aria-label="Scheduled theme, light from 07:00 to 19:00">SCH</button>
+        </div>
+        <a class="repo-link" href="https://github.com/moonbitstack/moondsp" aria-label="moondsp on GitHub">GitHub</a>
+      </div>
+    </header>
+  </div>
+
+  <main id="main" class="shell">
+    <header class="bay page-head">
+      <p class="eyebrow">Operating manual · MD-1</p>
+      <h1>Guide</h1>
+      <p class="lede">Seven sections that walk the whole library: from a single filtered tone to Mel features, polyphase resampling and Haar wavelets. Every snippet on this page compiles against the current source, and each output block is the real output of running the block before it.</p>
+    </header>
+
+    <div class="guide-layout">
+      <aside class="bay toc" aria-label="Guide sections">
+        <p class="toc-title">Contents</p>
+        <ol>
+          <li><a href="#install"><span>01</span>Install and first pipeline</a></li>
+          <li><a href="#windows"><span>02</span>Spectral windows</a></li>
+          <li><a href="#filters"><span>03</span>Time-domain filters</a></li>
+          <li><a href="#spectra"><span>04</span>Time-frequency analysis</a></li>
+          <li><a href="#acoustic"><span>05</span>Acoustic features</a></li>
+          <li><a href="#resample"><span>06</span>Rate change and envelope</a></li>
+          <li><a href="#wavelets"><span>07</span>Wavelets and proved laws</a></li>
+        </ol>
+      </aside>
+      <div class="guide-sections">
+        <article class="bay guide-section" id="install">
+          <div class="bay-head"><span class="bay-title">Section 01</span><span>Install and first pipeline</span></div>
+          <div class="section-rule"></div>
+          <h2>One import, one signal in</h2>
+          <p>Add the module to a MoonBit project and import the root package. The facade re-exports the calls used most often, so a filter plus an STFT plus MFCC takes one import line. Values move between stages as plain <code>Array[Double]</code> slices.</p>
+<p>The snippet below synthesizes a two-tone test signal, runs it through a second-order Butterworth low-pass and prints the peak amplitude left after the filter. <code>r3</code> and <code>r4</code> only round values for the printed output.</p>
+          <div class="code-unit">
+            <div class="unit-label"><b>MoonBit</b><span>compiles on all four targets</span></div>
+            <pre data-lang="mbt"><code>let r3 = fn(v : Double) -&gt; Double { (v * 1000.0).round() / 1000.0 }
+let r4 = fn(v : Double) -&gt; Double { (v * 10000.0).round() / 10000.0 }
+let sr = 16000.0
+let win = @moondsp.hann(16, periodic=true)
+let pi2 = 2.0 * @math.PI
+let tone : Array[Double] = []
+for i = 0; i &lt; 64; i = i + 1 {
+  let t = i.to_double() / sr
+  tone.push(@math.sin(pi2 * 250.0 * t) + 0.5 * @math.sin(pi2 * 2000.0 * t))
+}
+let sos = @moondsp.butter_lowpass_sos(2, 0.2)
+let smooth = @moondsp.sosfilt(sos[:], tone[:])
+let mut peak_filt = 0.0
+for v in smooth {
+  if v.abs() &gt; peak_filt {
+    peak_filt = v.abs()
+  }
+}
+println(&quot;input = \{tone.length()} samples, peak filtered = \{r3(peak_filt)}&quot;)
+println(&quot;window peak = \{r3(win[8])}, last tap = \{r3(win[15])}&quot;)</code></pre>
+          </div>
+          <div class="output-unit">
+            <div class="unit-label"><b>Output</b><span>js · native · wasm</span></div>
+            <pre data-lang="out"><code>input = 64 samples, peak filtered = 1.232
+window peak = 1, last tap = 0.038</code></pre>
+          </div>
+        </article>
+        <article class="bay guide-section" id="windows">
+          <div class="bay-head"><span class="bay-title">Section 02</span><span>Spectral windows</span></div>
+          <div class="section-rule"></div>
+          <h2>Shape a frame before the FFT</h2>
+          <p>Every window is generated by <code>window.generate</code>, which takes a <code>WindowKind</code> plus a sample count and an optional <code>periodic</code> flag. Pass <code>periodic=true</code> for spectral analysis so the last sample continues cleanly into the next frame; leave it off for symmetric filter design. Callers can also supply their own callback with <code>WindowKind::Custom</code>, or mix their own coefficients with <code>filter.biquad_*</code>.</p>
+          <div class="code-unit">
+            <div class="unit-label"><b>MoonBit</b><span>compiles on all four targets</span></div>
+            <pre data-lang="mbt"><code>let hann = @moondsp.hann(9)
+let hamming = @moondsp.hamming(9)
+let blackman = @window.generate(@window.WindowKind::Blackman, 9)
+let tukey = @window.generate(@window.WindowKind::Tukey(0.5), 9)
+let kaiser = @moondsp.kaiser(9, 6.0)
+println(&quot;hann end/peak = \{r3(hann[0])} / \{r3(hann[4])}&quot;)
+println(&quot;hamming end/peak = \{r3(hamming[0])} / \{r3(hamming[4])}&quot;)
+println(&quot;blackman end/peak = \{r4(blackman[0])} / \{r3(blackman[4])}&quot;)
+println(&quot;tukey end/peak = \{r3(tukey[0])} / \{r3(tukey[4])}&quot;)
+println(&quot;kaiser end/peak = \{r3(kaiser[0])} / \{r3(kaiser[4])}&quot;)</code></pre>
+          </div>
+          <div class="output-unit">
+            <div class="unit-label"><b>Output</b><span>js · native · wasm</span></div>
+            <pre data-lang="out"><code>hann end/peak = 0 / 1
+hamming end/peak = 0.08 / 1
+blackman end/peak = 0 / 1
+tukey end/peak = 0 / 1
+kaiser end/peak = 0.015 / 1</code></pre>
+          </div>
+        </article>
+        <article class="bay guide-section" id="filters">
+          <div class="bay-head"><span class="bay-title">Section 03</span><span>Time-domain filters</span></div>
+          <div class="section-rule"></div>
+          <h2>FIR, IIR and biquad building blocks</h2>
+          <p><code>filter.firwin_lowpass</code> designs a windowed-sinc FIR; multiply it with <code>convolve</code> or keep the taps for your own delay line. <code>butter_lowpass_sos</code> returns cascaded <code>SosSection</code> records, each carrying the six coefficients <code>b0 b1 b2 a0 a1 a2</code>; feed them to <code>sosfilt</code> for a causal pass or <code>filtfilt_sos</code> for a forward-backward zero-phase pass. <code>biquad_lowpass</code>, <code>biquad_highpass</code> and <code>biquad_bandpass</code> expose single sections when you want to build your own cascade, and <code>lfilter</code> handles a raw numerator / denominator pair.</p>
+          <div class="code-unit">
+            <div class="unit-label"><b>MoonBit</b><span>compiles on all four targets</span></div>
+            <pre data-lang="mbt"><code>let sig : Array[Double] = []
+for i = 0; i &lt; 128; i = i + 1 {
+  let t = i.to_double() / sr
+  sig.push(@math.sin(pi2 * 250.0 * t) + 0.5 * @math.sin(pi2 * 2000.0 * t))
+}
+let h = @filter.firwin_lowpass(31, 0.2, win=@window.WindowKind::Hamming)
+let fir_out = @filter.convolve(sig[:], h[:])
+let sos4 = @moondsp.butter_lowpass_sos(4, 0.2)
+let iir_out = @moondsp.sosfilt(sos4[:], sig[:])
+let zero = @moondsp.filtfilt_sos(sos4[:], sig[:])
+let mut tap_sum = 0.0
+for v in h {
+  tap_sum = tap_sum + v
+}
+let biquad = @filter.biquad_lowpass(0.2, q=0.7071067811865476)
+println(&quot;fir taps = \{h.length()}, conv length = \{fir_out.length()}, tap sum = \{r4(tap_sum)}&quot;)
+println(&quot;iir samples = \{iir_out.length()}, zero-phase samples = \{zero.length()}&quot;)
+println(&quot;biquad b0 = \{r4(biquad.b0)}, a1 = \{r4(biquad.a1)}&quot;)
+let correlation = @filter.correlate([1.0, 2.0, 3.0][:], [1.0, 2.0][:])
+println(&quot;correlate = [\{r3(correlation[0])}, \{r3(correlation[1])}, \{r3(correlation[2])}, \{r3(correlation[3])}]&quot;)</code></pre>
+          </div>
+          <div class="output-unit">
+            <div class="unit-label"><b>Output</b><span>js · native · wasm</span></div>
+            <pre data-lang="out"><code>fir taps = 31, conv length = 158, tap sum = 1
+iir samples = 128, zero-phase samples = 128
+biquad b0 = 0.0675, a1 = -1.143
+correlate = [2, 5, 8, 3]</code></pre>
+          </div>
+        </article>
+        <article class="bay guide-section" id="spectra">
+          <div class="bay-head"><span class="bay-title">Section 04</span><span>Time-frequency analysis</span></div>
+          <div class="section-rule"></div>
+          <h2>STFT, ISTFT, Welch and the periodogram</h2>
+          <p><code>stft</code> frames the signal, multiplies by the supplied window and returns one array of complex rFFT bins per frame. With a periodic Hann window and a hop of a quarter or half the frame, <code>istft</code> overlap-adds the frames with the squared-window denominator and reconstructs the interior samples. <code>welch</code> averages Hann-windowed frames into a one-sided PSD, while <code>periodogram</code> gives a single-window estimate. Both return <code>(frequencies, psd)</code> pairs.</p>
+          <div class="code-unit">
+            <div class="unit-label"><b>MoonBit</b><span>compiles on all four targets</span></div>
+            <pre data-lang="mbt"><code>let frame = @moondsp.hann(64, periodic=true)
+let frames = @moondsp.stft(sig[:], 64, 32, frame[:])
+let back = @moondsp.istft(frames[:], 64, 32, frame[:], length=128)
+let (freqs, psd) = @spectral.welch(sig[:], 64, 32, fs=sr)
+let mut peak = 0
+for k = 1; k &lt; psd.length(); k = k + 1 {
+  if psd[k] &gt; psd[peak] {
+    peak = k
+  }
+}
+let (pf, pp) = @spectral.periodogram(sig[:], fs=sr)
+let mut ppeak = 0
+for k = 1; k &lt; pp.length(); k = k + 1 {
+  if pp[k] &gt; pp[ppeak] {
+    ppeak = k
+  }
+}
+println(&quot;frames = \{frames.length()}, bins per frame = \{frames[0].length()}&quot;)
+println(&quot;reconstructed = \{back.length()} samples, sample 64 = \{r3(back[64])} vs \{r3(sig[64])}&quot;)
+println(&quot;welch peak = \{r3(freqs[peak])} Hz, periodogram peak = \{r3(pf[ppeak])} Hz&quot;)</code></pre>
+          </div>
+          <div class="output-unit">
+            <div class="unit-label"><b>Output</b><span>js · native · wasm</span></div>
+            <pre data-lang="out"><code>frames = 3, bins per frame = 33
+reconstructed = 128 samples, sample 64 = 0 vs 0
+welch peak = 250 Hz, periodogram peak = 250 Hz</code></pre>
+          </div>
+        </article>
+        <article class="bay guide-section" id="acoustic">
+          <div class="bay-head"><span class="bay-title">Section 05</span><span>Acoustic features</span></div>
+          <div class="section-rule"></div>
+          <h2>Mel bands and MFCC frames</h2>
+          <p><code>melspectrogram</code> projects each STFT frame onto a triangular Mel filterbank sized by the sample rate, frame length and band count; <code>mfcc</code> then takes the log of those band powers and the cosine transform to the first <code>n_mfcc</code> coefficients. <code>delta</code> differentiates a feature trajectory across frames, and <code>yin_pitch</code> estimates a fundamental frequency inside a caller-provided range.</p>
+          <div class="code-unit">
+            <div class="unit-label"><b>MoonBit</b><span>compiles on all four targets</span></div>
+            <pre data-lang="mbt"><code>let mel = @acoustic.melspectrogram(sig[:], sr, 64, 32, 16)
+let cepstra = @moondsp.mfcc(sig[:], sr, 64, 32, 16, 8)
+let dcep = @acoustic.delta(cepstra[:])
+println(&quot;mel = \{mel.length()} frames x \{mel[0].length()} bands&quot;)
+println(&quot;mfcc = \{cepstra.length()} frames x \{cepstra[0].length()} coefficients&quot;)
+println(&quot;mfcc[0][0] = \{r3(cepstra[0][0])}, delta[1][0] = \{r3(dcep[1][0])}&quot;)</code></pre>
+          </div>
+          <div class="output-unit">
+            <div class="unit-label"><b>Output</b><span>js · native · wasm</span></div>
+            <pre data-lang="out"><code>mel = 3 frames x 16 bands
+mfcc = 3 frames x 8 coefficients
+mfcc[0][0] = -52.033, delta[1][0] = 0</code></pre>
+          </div>
+        </article>
+        <article class="bay guide-section" id="resample">
+          <div class="bay-head"><span class="bay-title">Section 06</span><span>Rate change and envelope</span></div>
+          <div class="section-rule"></div>
+          <h2>Polyphase resampling and the analytic envelope</h2>
+          <p><code>resample_poly</code> changes the sample rate by the rational factor <code>up / down</code> using a Kaiser-windowed polyphase FIR, and <code>hilbert_envelope</code> returns the magnitude of the analytic signal so amplitude modulation can be read directly. Neither needs any extra type: inputs and outputs are plain <code>Array[Double]</code>.</p>
+          <div class="code-unit">
+            <div class="unit-label"><b>MoonBit</b><span>compiles on all four targets</span></div>
+            <pre data-lang="mbt"><code>let up = @spectral.resample_poly(sig[:], 3, 2)
+let env = @spectral.hilbert_envelope(sig[:])
+let mut env_max = 0.0
+for i = 8; i &lt; 120; i = i + 1 {
+  if env[i] &gt; env_max {
+    env_max = env[i]
+  }
+}
+println(&quot;resampled = \{up.length()} samples&quot;)
+println(&quot;envelope max = \{r3(env_max)}&quot;)</code></pre>
+          </div>
+          <div class="output-unit">
+            <div class="unit-label"><b>Output</b><span>js · native · wasm</span></div>
+            <pre data-lang="out"><code>resampled = 192 samples
+envelope max = 1.5</code></pre>
+          </div>
+        </article>
+        <article class="bay guide-section" id="wavelets">
+          <div class="bay-head"><span class="bay-title">Section 07</span><span>Wavelets and proved laws</span></div>
+          <div class="section-rule"></div>
+          <h2>Haar transforms and machine-checked bounds</h2>
+          <p>Single-level Haar transforms are orthonormal and invert exactly: <code>dwt_haar</code> returns approximation and detail bands, <code>idwt_haar</code> combines them, and <code>dwt2_haar</code> produces the four subbands <code>LL LH HL HH</code> of an image. The <code>laws</code> package holds small <code>moon prove</code> obligations for the frame, bin, hop, resampling and wavelet bounds the rest of the package relies on.</p>
+          <div class="code-unit">
+            <div class="unit-label"><b>MoonBit</b><span>compiles on all four targets</span></div>
+            <pre data-lang="mbt"><code>let (approx, detail) = @acoustic.dwt_haar([1.0, 3.0, 5.0, 7.0][:])
+let rebuilt = @acoustic.idwt_haar(approx[:], detail[:])
+println(&quot;approx = \{r3(approx[0])}, \{r3(approx[1])}; detail = \{r3(detail[0])}, \{r3(detail[1])}&quot;)
+println(&quot;round trip = \{r3(rebuilt[0])}, \{r3(rebuilt[1])}, \{r3(rebuilt[2])}, \{r3(rebuilt[3])}&quot;)
+println(&quot;law frame count = \{@laws.law_stft_frame_count(128, 64, 32)}&quot;)
+println(&quot;law hop bound = \{@laws.law_hop_positive(64, 32)}&quot;)</code></pre>
+          </div>
+          <div class="output-unit">
+            <div class="unit-label"><b>Output</b><span>js · native · wasm</span></div>
+            <pre data-lang="out"><code>approx = 2.828, 8.485; detail = -1.414, -1.414
+round trip = 1, 3, 5, 7
+law frame count = true
+law hop bound = true</code></pre>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer-plate">
+    <div class="shell">
+      <div class="footer-grid">
+        <div class="foot-brand">
+          <img src="./assets/logo.svg" alt="" width="34" height="34">
+          <div><strong>moondsp</strong><span>MD-1 · Signal processing for MoonBit</span></div>
+        </div>
+        <div class="foot-cell">
+          <span class="foot-label">Repository</span>
+          <a href="https://github.com/moonbitstack/moondsp">github.com/moonbitstack/moondsp</a>
+          <span class="foot-label" style="margin-top:8px">Package</span>
+          <a href="https://mooncakes.io/docs/moonbitstack/moondsp">mooncakes.io/docs/moonbitstack/moondsp</a>
+        </div>
+        <div class="foot-cell foot-time">
+          <span class="foot-label">Time base</span>
+          <div class="tz-control" id="tz-control">
+            <button type="button" class="tz-button" id="tz-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="tz-list" title="Time zone"><span id="tz-label">UTC</span></button>
+            <div class="tz-pop" id="tz-pop" hidden>
+              <input class="tz-search" id="tz-search" type="search" placeholder="Filter IANA zones" aria-label="Filter time zones" autocomplete="off" spellcheck="false">
+              <ul class="tz-options" id="tz-list" role="listbox" aria-label="Time zone"></ul>
+            </div>
+          </div>
+          <span class="tz-clock" id="tz-clock">--:--:--</span>
+        </div>
+      </div>
+      <div class="foot-base">
+        <span>Build <span data-fact="version">v0.1.1</span> · <span data-fact="packages">6</span> packages · <span data-fact="declarations">43</span> declarations</span>
+        <span>Guide</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./scripts/instrument.js" defer></script>
+</body>
+</html>

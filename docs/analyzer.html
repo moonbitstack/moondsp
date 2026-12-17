@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MD-1 Analyzer — moondsp</title>
+  <meta name="description" content="Turn the sample rate, window, filter topology and cutoff of moondsp live in the browser. The traces, STFT spectrogram and Mel/MFCC heatmaps are computed by the compiled MoonBit library.">
+  <meta name="theme-color" content="#070b09">
+  <script>(function(){try{var m=sessionStorage.getItem("moondsp.theme")||"system";var z=sessionStorage.getItem("moondsp.tz")||Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";var h=23;try{var p=new Intl.DateTimeFormat("en-GB",{hour:"numeric",hour12:false,timeZone:z}).formatToParts(new Date());var x=p.find(function(v){return v.type==="hour"});h=x?Number(x.value)%24:0}catch(e){}var sys=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;var t=m==="light"?"light":m==="dark"?"dark":m==="scheduled"?((h>=7&&h<19)?"light":"dark"):(sys?"dark":"light");document.documentElement.dataset.theme=t;document.documentElement.dataset.themeMode=m}catch(e){document.documentElement.dataset.theme="dark"}})();</script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><defs><linearGradient id='g' x1='12' y1='106' x2='116' y2='24' gradientUnits='userSpaceOnUse'><stop offset='0' stop-color='%230a5f45'/><stop offset='1' stop-color='%237cf3b9'/></linearGradient></defs><path d='M15 104C15 60 28 27 45 27C60 27 64 60 64 79C64 60 68 27 83 27C100 27 113 60 113 104' fill='none' stroke='url(%23g)' stroke-width='15' stroke-linecap='round'/><path d='M26 78C34 74 38 60 45 60C52 60 54 82 62 82C70 82 74 54 82 54C90 54 93 74 102 74' fill='none' stroke='%23ffb65c' stroke-width='5' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/instrument.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="faceplate-wrap">
+    <header class="faceplate shell">
+      <a class="brand" href="./index.html" aria-label="moondsp overview">
+        <img class="brand-mark" src="./assets/logo.svg" alt="" width="40" height="40">
+        <span class="brand-copy">
+          <span class="brand-model">MD-1 · Signal processor</span>
+          <span class="brand-name">moondsp</span>
+        </span>
+      </a>
+      <nav class="mode-bank" aria-label="Primary">
+        <a class="mode-key" href="./index.html"><span class="mode-led" aria-hidden="true"></span><span>Overview</span></a>
+        <a class="mode-key" href="./guide.html"><span class="mode-led" aria-hidden="true"></span><span>Guide</span></a>
+        <a class="mode-key" href="./api.html"><span class="mode-led" aria-hidden="true"></span><span>API</span></a>
+        <a class="mode-key" href="./analyzer.html" aria-current="page"><span class="mode-led" aria-hidden="true"></span><span>Analyzer</span></a>
+      </nav>
+      <div class="face-right">
+        <div class="theme-bank" role="group" aria-label="Theme mode">
+          <button type="button" class="theme-key" data-theme-opt="system" aria-pressed="true" title="Follow system theme" aria-label="Follow system theme">SYS</button>
+          <button type="button" class="theme-key" data-theme-opt="light" aria-pressed="false" title="Light theme" aria-label="Light theme">DAY</button>
+          <button type="button" class="theme-key" data-theme-opt="dark" aria-pressed="false" title="Dark theme" aria-label="Dark theme">NGT</button>
+          <button type="button" class="theme-key" data-theme-opt="scheduled" aria-pressed="false" title="Light 07:00-19:00, dark otherwise" aria-label="Scheduled theme, light from 07:00 to 19:00">SCH</button>
+        </div>
+        <a class="repo-link" href="https://github.com/moonbitstack/moondsp" aria-label="moondsp on GitHub">GitHub</a>
+      </div>
+    </header>
+  </div>
+
+  <main id="main" class="shell">
+    <header class="bay page-head">
+      <p class="eyebrow">Interactive bench · Compiled MoonBit on JS</p>
+      <h1>MD-1 Analyzer</h1>
+      <p class="lede">Move the deck controls and read the result: a two-trace time scope, an STFT magnitude spectrogram and a Mel or MFCC feature map. Every sample comes from the compiled <code>moondsp</code> packages; the page only draws what they return.</p>
+      <p class="status-lamp" id="engine-status">Loading compiled engine</p>
+    </header>
+
+    <div class="bench">
+      <aside class="bay deck" aria-label="Signal controls">
+        <div class="bay-head"><span class="bay-title">Control deck</span><span>MD-1</span></div>
+
+        <div class="deck-group">
+          <span class="control-label">Signal source</span>
+          <div class="key-row three" id="signal-keys" role="group" aria-label="Signal source">
+            <button type="button" class="seg-key" data-signal="0" aria-pressed="true">Harmonic</button>
+            <button type="button" class="seg-key" data-signal="1" aria-pressed="false">Chirp</button>
+            <button type="button" class="seg-key" data-signal="2" aria-pressed="false">Tone+noise</button>
+          </div>
+        </div>
+
+        <div class="deck-group">
+          <label class="control-label" for="sr-input">Sample rate <output id="sr-output" for="sr-input">16000 Hz</output></label>
+          <input type="range" id="sr-input" min="8000" max="48000" step="1000" value="16000">
+          <div class="tick-row"><span>8k</span><span>16k</span><span>24k</span><span>32k</span><span>48k</span></div>
+        </div>
+
+        <div class="deck-group">
+          <span class="control-label">Analysis window</span>
+          <div class="key-row three" id="window-keys" role="group" aria-label="Analysis window">
+            <button type="button" class="seg-key" data-window="0" aria-pressed="true">Hann</button>
+            <button type="button" class="seg-key" data-window="1" aria-pressed="false">Hamming</button>
+            <button type="button" class="seg-key" data-window="2" aria-pressed="false">Blackman</button>
+          </div>
+        </div>
+
+        <div class="deck-group">
+          <span class="control-label">Filter topology</span>
+          <div class="key-row" id="filter-keys" role="group" aria-label="Filter topology">
+            <button type="button" class="seg-key" data-filter="0" aria-pressed="true">FIR 65 tap</button>
+            <button type="button" class="seg-key" data-filter="1" aria-pressed="false">IIR SOS</button>
+          </div>
+        </div>
+
+        <div class="deck-group">
+          <label class="control-label" for="cutoff-input">Cutoff frequency <output id="cutoff-output" for="cutoff-input">2000 Hz</output></label>
+          <input type="range" id="cutoff-input" min="100" max="6000" step="25" value="2000">
+          <div class="tick-row"><span>100</span><span>2k</span><span>4k</span><span>6k</span></div>
+        </div>
+
+        <p class="deck-note">The engine synthesizes 4096 samples, filters them, then computes a 256-point STFT (hop 64), a 24-band log-Mel spectrogram and 13 MFCC coefficients per frame.</p>
+      </aside>
+
+      <div class="displays">
+        <section class="bay scope-bay">
+          <div class="bay-head"><span class="bay-title">Scope · time domain</span><span class="readout" id="scope-readout">Waiting for engine</span></div>
+          <div class="screen"><canvas id="scope-canvas" aria-label="Time-domain input and filtered waveform"></canvas></div>
+          <div class="legend-row">
+            <span class="legend-a">CH1 · Input signal</span>
+            <span class="legend-b">CH2 · Filter output</span>
+            <span id="filter-note">FIR · 65 taps · Hamming</span>
+          </div>
+        </section>
+
+        <div class="two-up">
+          <section class="bay">
+            <div class="bay-head"><span class="bay-title">STFT · spectrum</span><span class="readout" id="peak-readout">Peak —</span></div>
+            <div class="screen"><canvas id="spectrogram-canvas" aria-label="STFT magnitude spectrogram over time and frequency"></canvas></div>
+            <div class="legend-row"><span>Frames →</span><span>Frequency ↑ 0 to Nyquist</span><span id="cutoff-note">Cutoff line</span></div>
+          </section>
+
+          <section class="bay">
+            <div class="bay-head">
+              <span class="bay-title">Features · heat map</span>
+              <div class="mini-bank" id="feature-keys" role="group" aria-label="Feature map">
+                <button type="button" class="seg-key mini" data-feature="mfcc" aria-pressed="false">MFCC</button>
+                <button type="button" class="seg-key mini" data-feature="mel" aria-pressed="true">Log-Mel</button>
+              </div>
+            </div>
+            <div class="screen"><canvas id="features-canvas" aria-label="MFCC or log-Mel feature heat map over frames"></canvas></div>
+            <div class="scale-row"><span>Low</span><span class="scale-bar"></span><span>High</span><span id="feature-note">Log-Mel · 24 bands</span></div>
+          </section>
+        </div>
+
+        <section class="bay readout-rack" aria-label="Readouts">
+          <div class="readout-cell"><span class="cell-label">Engine</span><span class="cell-value accent" id="cell-engine">Booting</span></div>
+          <div class="readout-cell"><span class="cell-label">Sample rate</span><span class="cell-value" id="cell-sr">16000 Hz</span></div>
+          <div class="readout-cell"><span class="cell-label">Cutoff</span><span class="cell-value" id="cell-cutoff">2000 Hz · 0.25</span></div>
+          <div class="readout-cell"><span class="cell-label">Window / filter</span><span class="cell-value" id="cell-stages">Hann · IIR</span></div>
+          <div class="readout-cell"><span class="cell-label">STFT</span><span class="cell-value" id="cell-stft">61 frames · 129 bins</span></div>
+        </section>
+
+        <section class="bay">
+          <div class="bay-head"><span class="bay-title">The pipeline this page runs</span><span>MoonBit</span></div>
+          <div class="code-unit" style="border:0">
+            <div class="unit-label"><b>The same calls</b><span>library functions used by the engine</span></div>
+            <pre data-lang="mbt"><code>let sample_rate = 16000.0
+let x : Array[Double] = []
+for i = 0; i &lt; 512; i = i + 1 {
+  x.push(@math.sin(2.0 * 3.141592653589793 * 250.0 * i.to_double() / sample_rate))
+}
+let win = @moondsp.hann(256, periodic=true)
+let sos = @moondsp.butter_lowpass_sos(4, 0.2)
+let y = @moondsp.sosfilt(sos[:], x[:])
+let frames = @moondsp.stft(y[:], 256, 64, win[:])
+let cepstra = @moondsp.mfcc(y[:], sample_rate, 256, 64, 24, 13)</code></pre>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer-plate">
+    <div class="shell">
+      <div class="footer-grid">
+        <div class="foot-brand">
+          <img src="./assets/logo.svg" alt="" width="34" height="34">
+          <div><strong>moondsp</strong><span>MD-1 · Signal processing for MoonBit</span></div>
+        </div>
+        <div class="foot-cell">
+          <span class="foot-label">Repository</span>
+          <a href="https://github.com/moonbitstack/moondsp">github.com/moonbitstack/moondsp</a>
+          <span class="foot-label" style="margin-top:8px">Package</span>
+          <a href="https://mooncakes.io/docs/moonbitstack/moondsp">mooncakes.io/docs/moonbitstack/moondsp</a>
+        </div>
+        <div class="foot-cell foot-time">
+          <span class="foot-label">Time base</span>
+          <div class="tz-control" id="tz-control">
+            <button type="button" class="tz-button" id="tz-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="tz-list" title="Time zone"><span id="tz-label">UTC</span></button>
+            <div class="tz-pop" id="tz-pop" hidden>
+              <input class="tz-search" id="tz-search" type="search" placeholder="Filter IANA zones" aria-label="Filter time zones" autocomplete="off" spellcheck="false">
+              <ul class="tz-options" id="tz-list" role="listbox" aria-label="Time zone"></ul>
+            </div>
+          </div>
+          <span class="tz-clock" id="tz-clock">--:--:--</span>
+        </div>
+      </div>
+      <div class="foot-base">
+        <span>Build <span data-fact="version">v0.1.1</span> · <span data-fact="packages">6</span> packages · <span data-fact="declarations">43</span> declarations</span>
+        <span>Analyzer</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./scripts/instrument.js" defer></script>
+  <script type="module" src="./scripts/analyzer.js"></script>
+</body>
+</html>

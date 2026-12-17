@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">moondsp</title>
+  <defs>
+    <linearGradient id="silk" x1="12" y1="106" x2="116" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0a5f45"/>
+      <stop offset="0.48" stop-color="#16a873"/>
+      <stop offset="1" stop-color="#7cf3b9"/>
+    </linearGradient>
+    <linearGradient id="pulse" x1="22" y1="82" x2="106" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffb65c"/>
+      <stop offset="1" stop-color="#ffd79c"/>
+    </linearGradient>
+  </defs>
+  <path d="M15 104 C15 60 28 27 45 27 C60 27 64 60 64 79 C64 60 68 27 83 27 C100 27 113 60 113 104" fill="none" stroke="url(#silk)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 79 C32 79 35 62 43 62 C51 62 53 84 63 84 C73 84 75 56 84 56 C92 56 95 74 104 74" fill="none" stroke="url(#pulse)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+</svg>
