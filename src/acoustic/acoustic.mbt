@@ -1,14 +1,17 @@
 ///|
+/// Convert Hertz to the logarithmic 2595 Mel scale.
 pub fn hz_to_mel(hz : Double) -> Double {
   2595.0 * @math.log10(1.0 + hz / 700.0)
 }
 
 ///|
+/// Convert Mel back to Hertz.
 pub fn mel_to_hz(mel : Double) -> Double {
   700.0 * (@math.pow(10.0, mel / 2595.0) - 1.0)
 }
 
 ///|
+/// Triangular Mel filterbank with `n_mels` rows and `n_fft / 2 + 1` columns; `fmin` and `fmax` default to 0 Hz and Nyquist.
 pub fn mel_filterbank(
   sr : Double,
   n_fft : Int32,
@@ -47,6 +50,7 @@ pub fn mel_filterbank(
 }
 
 ///|
+/// Mel-band power spectrogram of `x`, one row per STFT frame.
 pub fn melspectrogram(
   x : ArrayView[Double],
   sr : Double,
@@ -75,6 +79,7 @@ pub fn melspectrogram(
 }
 
 ///|
+/// Mel-frequency cepstral coefficients of `x` with `n_mels` bands and `n_mfcc` output coefficients.
 pub fn mfcc(
   x : ArrayView[Double],
   sr : Double,
@@ -113,6 +118,7 @@ pub fn mfcc(
 }
 
 ///|
+/// First-order temporal difference of a feature matrix with edge replication.
 pub fn delta(feats : ArrayView[Array[Double]]) -> Array[Array[Double]] {
   let t_len = feats.length()
   if t_len == 0 {
@@ -133,6 +139,7 @@ pub fn delta(feats : ArrayView[Array[Double]]) -> Array[Array[Double]] {
 }
 
 ///|
+/// Fundamental frequency estimate in Hertz using the YIN cumulative mean normalised difference function; returns 0 when the lag range is empty.
 pub fn yin_pitch(
   x : ArrayView[Double],
   sr : Double,
@@ -182,6 +189,7 @@ pub fn yin_pitch(
 }
 
 ///|
+/// Single-level Haar discrete wavelet transform returning `(approximation, detail)`.
 pub fn dwt_haar(x : ArrayView[Double]) -> (Array[Double], Array[Double]) {
   let half = x.length() / 2
   let inv_s2 = 0.7071067811865475
@@ -197,6 +205,7 @@ pub fn dwt_haar(x : ArrayView[Double]) -> (Array[Double], Array[Double]) {
 }
 
 ///|
+/// Inverse single-level Haar transform from approximation and detail bands.
 pub fn idwt_haar(
   approx : ArrayView[Double],
   detail : ArrayView[Double],
@@ -216,6 +225,7 @@ pub fn idwt_haar(
 }
 
 ///|
+/// Single-level 2D Haar transform returning `(LL, LH, HL, HH)` subbands.
 pub fn dwt2_haar(
   mat : ArrayView[Array[Double]],
 ) -> (

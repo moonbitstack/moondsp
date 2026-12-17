@@ -1,4 +1,5 @@
 ///|
+/// Short-time Fourier transform of `x`: frames of length `n_fft`, hop `hop_length`, multiplied by `win` and transformed with a one-sided real FFT.
 pub fn stft(
   x : ArrayView[Double],
   n_fft : Int32,
@@ -23,6 +24,7 @@ pub fn stft(
 }
 
 ///|
+/// Inverse STFT with overlap-add normalisation; non-negative `length` trims the result to that many samples.
 pub fn istft(
   frames : ArrayView[Array[@moonnum.Complex]],
   n_fft : Int32,
@@ -61,6 +63,7 @@ pub fn istft(
 }
 
 ///|
+/// Hann-windowed periodogram estimate of one-sided power spectral density; returns frequency bins and PSD values.
 pub fn periodogram(
   x : ArrayView[Double],
   fs~ : Double = 1.0,
@@ -94,6 +97,7 @@ pub fn periodogram(
 }
 
 ///|
+/// Welch averaged periodogram over Hann-windowed frames; returns frequencies and PSD values.
 pub fn welch(
   x : ArrayView[Double],
   n_fft : Int32,
@@ -129,6 +133,7 @@ pub fn welch(
 }
 
 ///|
+/// Instantaneous amplitude envelope of `x` via the analytic signal.
 pub fn hilbert_envelope(x : ArrayView[Double]) -> Array[Double] {
   let n = x.length()
   if n == 0 {
@@ -159,6 +164,7 @@ pub fn hilbert_envelope(x : ArrayView[Double]) -> Array[Double] {
 }
 
 ///|
+/// Rational resampling by the factor `up / down` using a Kaiser-windowed polyphase FIR.
 pub fn resample_poly(
   x : ArrayView[Double],
   up : Int32,

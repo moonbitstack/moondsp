@@ -1,4 +1,5 @@
 ///|
+/// One second-order section `(b0 + b1 z^-1 + b2 z^-2) / (a0 + a1 z^-1 + a2 z^-2)`.
 #derive(Eq, Debug)
 pub(all) struct SosSection {
   b0 : Double
@@ -10,6 +11,7 @@ pub(all) struct SosSection {
 }
 
 ///|
+/// Full discrete convolution of `a` and `b`.
 pub fn convolve(a : ArrayView[Double], b : ArrayView[Double]) -> Array[Double] {
   if a.length() == 0 || b.length() == 0 {
     return []
@@ -24,6 +26,7 @@ pub fn convolve(a : ArrayView[Double], b : ArrayView[Double]) -> Array[Double] {
 }
 
 ///|
+/// Cross-correlation of `a` with `b`, computed as convolution with reversed `b`.
 pub fn correlate(a : ArrayView[Double], b : ArrayView[Double]) -> Array[Double] {
   if a.length() == 0 || b.length() == 0 {
     return []
@@ -37,6 +40,7 @@ pub fn correlate(a : ArrayView[Double], b : ArrayView[Double]) -> Array[Double] 
 }
 
 ///|
+/// Windowed-sinc low-pass FIR filter with `numtaps` taps, normalised to unit DC gain.
 pub fn firwin_lowpass(
   numtaps : Int32,
   cutoff_norm : Double,
@@ -69,6 +73,7 @@ pub fn firwin_lowpass(
 }
 
 ///|
+/// Second-order low-pass biquad designed with the Audio EQ Cookbook formulas.
 pub fn biquad_lowpass(
   cutoff_norm : Double,
   q~ : Double = 0.7071067811865476,
@@ -83,6 +88,7 @@ pub fn biquad_lowpass(
 }
 
 ///|
+/// Second-order high-pass biquad designed with the Audio EQ Cookbook formulas.
 pub fn biquad_highpass(
   cutoff_norm : Double,
   q~ : Double = 0.7071067811865476,
@@ -103,6 +109,7 @@ pub fn biquad_highpass(
 }
 
 ///|
+/// Second-order band-pass biquad with centre `cutoff_norm` and quality factor `q`.
 pub fn biquad_bandpass(cutoff_norm : Double, q~ : Double = 1.0) -> SosSection {
   let w0 = @math.PI * cutoff_norm
   let cos_w0 = @math.cos(w0)
@@ -119,6 +126,7 @@ pub fn biquad_bandpass(cutoff_norm : Double, q~ : Double = 1.0) -> SosSection {
 }
 
 ///|
+/// Butterworth low-pass filter of `order` as cascaded second-order sections.
 pub fn butter_lowpass_sos(
   order : Int32,
   cutoff_norm : Double,
@@ -158,6 +166,7 @@ pub fn butter_lowpass_sos(
 }
 
 ///|
+/// Direct-form II transposed filtering of `x` with numerator `b` and denominator `a`.
 pub fn lfilter(
   b : ArrayView[Double],
   a : ArrayView[Double],
@@ -187,6 +196,7 @@ pub fn lfilter(
 }
 
 ///|
+/// Filter `x` through cascaded second-order sections in transposed direct form II.
 pub fn sosfilt(
   sos : ArrayView[SosSection],
   x : ArrayView[Double],
@@ -218,6 +228,7 @@ pub fn sosfilt(
 }
 
 ///|
+/// Zero-phase forward-backward filtering through cascaded second-order sections.
 pub fn filtfilt_sos(
   sos : ArrayView[SosSection],
   x : ArrayView[Double],

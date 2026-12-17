@@ -1,4 +1,5 @@
 ///|
+/// Window families accepted by `generate`.
 pub(all) enum WindowKind {
   Hann
   Hamming
@@ -26,6 +27,7 @@ fn bessel_i0(x : Double) -> Double {
 }
 
 ///|
+/// Evaluate `n` samples of `kind`; `periodic=true` divides by `n` (DFT-even) instead of `n - 1`.
 pub fn generate(
   kind : WindowKind,
   n : Int32,
