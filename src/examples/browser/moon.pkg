@@ -1,0 +1,14 @@
+import {
+  "moonbitstack/moondsp/window",
+  "moonbitstack/moondsp/filter",
+  "moonbitstack/moondsp/spectral",
+  "moonbitstack/moondsp/acoustic",
+  "moonbitstack/moonnum",
+  "moonbitlang/core/math",
+}
+
+options(
+  link: { "js": { "format": "esm" } },
+)
+
+pkgtype(kind: "foreign_library")
