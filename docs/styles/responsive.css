@@ -110,12 +110,16 @@
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1040px) {
-  .hero-bay {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 34px 28px 30px;
+  .hero-specs > div {
+    padding-right: 8px;
   }
-  .hero-screen .screen {
-    aspect-ratio: 16 / 8;
+  .hero-specs > div + div {
+    padding-left: 8px;
+  }
+  .hero-specs dt {
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
   }
   .flow {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -144,6 +148,24 @@
 }
 
 @media (max-width: 860px) {
+  .hero-bay {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 28px 28px 24px;
+  }
+  .hero-copy > .eyebrow {
+    margin-bottom: 12px;
+  }
+  .hero-title {
+    margin: 0 0 14px;
+  }
+  .hero-actions {
+    margin: 20px 0 22px;
+  }
+  .hero-screen .screen {
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
   .shell {
     width: min(100% - 28px, 1220px);
   }
@@ -152,19 +174,19 @@
     grid-template-areas:
       "brand tools"
       "nav nav";
-    gap: 10px 12px;
-    padding: 12px 0 11px;
+    gap: 8px 10px;
+    padding: 9px 0 8px;
   }
   .brand {
     grid-area: brand;
     min-width: 0;
   }
   .brand-mark {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
   }
   .brand-name {
-    font-size: 23px;
+    font-size: 22px;
   }
   .face-right {
     grid-area: tools;
@@ -177,17 +199,17 @@
   .mode-key {
     flex: 1;
     justify-content: center;
-    padding: 7px 4px;
-    font-size: 13.5px;
-    letter-spacing: 0.07em;
+    padding: 6px 4px;
+    font-size: 13px;
+    letter-spacing: 0.06em;
     gap: 5px;
   }
   .repo-link {
-    padding: 7px 8px;
+    padding: 6px 8px;
     font-size: 10px;
   }
   .theme-key {
-    padding: 5px 5px;
+    padding: 4px 5px;
     font-size: 9px;
   }
   .gallery-bay,
@@ -241,23 +263,71 @@
     font-size: 15px;
   }
   main {
-    padding: 18px 0 44px;
+    padding: 14px 0 40px;
   }
   .bay {
     padding: 20px 16px 18px;
   }
+  .faceplate {
+    padding: 8px 0 7px;
+    gap: 7px 10px;
+  }
+  .brand-model {
+    display: none;
+  }
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+  }
+  .brand-name {
+    font-size: 21px;
+  }
   .hero-bay {
-    padding: 26px 18px 22px;
-    gap: 22px;
+    padding: 20px 16px 18px;
+    gap: 18px;
+  }
+  .hero-copy > .eyebrow {
+    margin-bottom: 10px;
+    font-size: 9.5px;
+    letter-spacing: 0.13em;
   }
   .hero-title {
     gap: 8px;
+    margin-bottom: 10px;
   }
   .hero-title .wordmark {
-    font-size: clamp(52px, 18vw, 76px);
+    font-size: clamp(46px, 16.5vw, 66px);
+  }
+  .hero-copy .lede {
+    font-size: 14.5px;
+    line-height: 1.56;
+  }
+  .hero-actions {
+    margin: 16px 0 18px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .hero-actions .key-btn {
+    padding: 11px 8px;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
   }
   .hero-specs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero-specs > div {
+    padding: 9px 10px 9px 0;
+  }
+  .hero-specs > div + div {
+    padding-left: 10px;
+  }
+  .hero-specs dt {
+    font-size: 9px;
+  }
+  .hero-specs dd {
+    font-size: 13px;
   }
   .hero-specs > div:nth-child(3) {
     border-left: 0;
@@ -265,6 +335,12 @@
   }
   .hero-specs > div:nth-child(n + 3) {
     border-top: 1px solid var(--line);
+  }
+  .hero-screen .crt-bezel {
+    padding: 10px;
+  }
+  .crt-meta span:nth-child(2) {
+    display: none;
   }
   .page-head {
     padding: 24px 18px 22px;
@@ -332,11 +408,37 @@
 @media (max-width: 640px) {
   .hero-pod {
     flex-wrap: wrap;
-    gap: 14px;
-    padding: 13px 14px 11px;
+    gap: 10px 12px;
+    padding: 11px 12px 9px;
+    margin-top: 10px;
   }
   .hero-keywrap {
     flex-basis: 100%;
+  }
+  .dial {
+    width: 50px;
+    height: 50px;
+  }
+  .dial-needle::before {
+    top: 5px;
+    height: 17px;
+  }
+  .dial-scale {
+    width: 60px;
+  }
+  .hero-keywrap .seg-key {
+    padding: 7px 3px;
+  }
+  .pod-note {
+    font-size: 8px;
+    letter-spacing: 0.04em;
+    margin-top: 5px;
+  }
+  .led-seg {
+    height: 12px;
+  }
+  .meter-number {
+    font-size: 13px;
   }
   .api-search {
     flex-wrap: wrap;
@@ -372,5 +474,21 @@
   .outro-actions .key-btn {
     flex: 1 1 auto;
     justify-content: center;
+  }
+}
+
+
+@media (max-width: 380px) {
+  .hero-copy .lede {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 350px) {
+  .hero-actions .key-btn {
+    font-size: 12.5px;
+    letter-spacing: 0.03em;
+    padding: 10px 4px;
   }
 }

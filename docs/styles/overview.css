@@ -4,9 +4,9 @@
 .hero-bay {
   display: grid;
   grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
-  gap: 30px;
-  align-items: center;
-  padding: 42px 38px 38px;
+  gap: 28px;
+  align-items: stretch;
+  padding: 32px 34px 28px;
   overflow: hidden;
 }
 
@@ -22,18 +22,31 @@
 
 .hero-copy {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hero-copy > .eyebrow {
+  margin: 0;
+  flex: none;
 }
 
 .hero-title {
-  margin: 0 0 16px;
+  margin: auto 0 14px;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 14px;
 }
 
+.hero-copy .lede {
+  margin-bottom: 0;
+  max-width: 54ch;
+}
+
 .hero-title .wordmark {
-  font-size: clamp(62px, 9.2vw, 110px);
+  font-size: clamp(58px, 8.4vw, 106px);
   letter-spacing: -0.015em;
   background: linear-gradient(102deg, var(--ink-strong) 22%, var(--accent) 92%);
   -webkit-background-clip: text;
@@ -56,13 +69,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin: 26px 0 28px;
+  margin: 20px 0 auto;
 }
 
 .hero-specs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0;
+  width: 100%;
   margin: 0;
   border-top: 1px solid var(--line-strong);
   border-bottom: 1px solid var(--line);
@@ -70,7 +84,7 @@
 }
 
 .hero-specs > div {
-  padding: 12px 12px 12px 0;
+  padding: 10px 12px 10px 0;
   min-width: 0;
 }
 
@@ -103,7 +117,7 @@
 .hero-specs dd {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--ink-strong);
 }
 
@@ -125,7 +139,7 @@
 
 .crt-bezel {
   position: relative;
-  padding: 15px;
+  padding: 14px;
   border: 1px solid var(--line-strong);
   border-radius: 10px;
   background:
@@ -180,11 +194,11 @@
 }
 
 .crt-meta {
-  margin-bottom: 8px;
+  margin-bottom: 7px;
 }
 
 .crt-foot {
-  margin-top: 9px;
+  margin-top: 8px;
 }
 
 .crt-foot b {
@@ -281,7 +295,7 @@
 }
 
 .hero-screen .screen {
-  aspect-ratio: 4 / 3;
+  height: clamp(250px, 37vh, 356px);
 }
 
 @keyframes pulse {
@@ -297,12 +311,12 @@
 /* Scope calibration pod (hero dials) */
 
 .hero-pod {
-  margin-top: 14px;
+  margin-top: 12px;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 14px 20px;
-  padding: 14px 16px 12px;
+  gap: 10px 16px;
+  padding: 12px 14px 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background:
@@ -316,7 +330,7 @@
 .dial-unit {
   display: grid;
   justify-items: center;
-  gap: 5px;
+  gap: 4px;
   flex: none;
 }
 
@@ -332,7 +346,7 @@
 .dial-scale {
   display: flex;
   justify-content: space-between;
-  width: 76px;
+  width: 68px;
   margin-top: 1px;
   font-family: var(--font-mono);
   font-size: 7.5px;
@@ -343,8 +357,8 @@
 .dial {
   --dial-angle: 0deg;
   position: relative;
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   cursor: grab;
   touch-action: none;
@@ -367,7 +381,7 @@
 
 .dial-face {
   position: absolute;
-  inset: 5px;
+  inset: 4px;
   z-index: 1;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 28%, var(--knob-hi) 0%, var(--knob-mid) 46%, var(--knob-lo) 78%, #000 100%);
@@ -399,9 +413,9 @@
   content: "";
   position: absolute;
   left: 50%;
-  top: 7px;
+  top: 6px;
   width: 2px;
-  height: 22px;
+  height: 19px;
   margin-left: -1px;
   border-radius: 2px;
   background: var(--accent-2);
@@ -431,7 +445,7 @@
   flex: 1;
   min-width: 0;
   display: grid;
-  gap: 8px;
+  gap: 6px;
   align-content: end;
 }
 
@@ -442,14 +456,14 @@
 .hero-keywrap .seg-key {
   font-size: 9.5px;
   letter-spacing: 0.02em;
-  padding: 8px 3px;
+  padding: 7px 3px;
 }
 
 .pod-note {
-  margin: 8px 2px 0;
+  margin: 6px 2px 0;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.07em;
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--faint);
 }
@@ -459,20 +473,20 @@
   display: flex;
   align-items: flex-end;
   flex-wrap: wrap;
-  gap: 14px 22px;
-  margin-top: 2px;
-  padding-top: 12px;
+  gap: 12px 18px;
+  margin-top: 0;
+  padding-top: 10px;
   border-top: 1px solid var(--line);
 }
 
 .meter-unit {
   display: grid;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
 }
 
 .hero-meterbar .meter-unit + .meter-unit {
-  padding-left: 18px;
+  padding-left: 16px;
   border-left: 1px solid var(--line);
 }
 
@@ -519,7 +533,7 @@
 
 .meter-number {
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.04em;
