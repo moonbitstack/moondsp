@@ -315,6 +315,156 @@
     }
   });
 
+  // Code blocks: MoonBit token colours and a copy key. Static source stays
+  // untouched for the snippet checker; only the rendered DOM is decorated.
+  function escapeMarkup(text) {
+    return text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function highlightMoonBit(text) {
+    const pattern =
+      /(\/\/[^\n]*)|("(?:\\[\s\S]|[^"\\])*")|(@[A-Za-z_][A-Za-z0-9_]*)|(\b(?:fn|let|mut|for|in|if|else|match|test|assert_eq|assert_true|raise|return|while|break|struct|enum|pub|true|false|typealias)\b)|(\b\d+(?:\.\d+)?(?:[eE][-+]?\d+)?\b)|(\b[A-Z][A-Za-z0-9_]*\b)|(\b[A-Za-z_][A-Za-z0-9_]*(?=\())/g;
+    let out = "";
+    let last = 0;
+    let hit;
+    while ((hit = pattern.exec(text))) {
+      out += escapeMarkup(text.slice(last, hit.index));
+      let cls = "tok-fn";
+      if (hit[1]) cls = "tok-com";
+      else if (hit[2]) cls = "tok-str";
+      else if (hit[3]) cls = "tok-att";
+      else if (hit[4]) cls = "tok-kw";
+      else if (hit[5]) cls = "tok-num";
+      else if (hit[6]) cls = "tok-type";
+      out += '<span class="' + cls + '">' + escapeMarkup(hit[0]) + "</span>";
+      last = pattern.lastIndex;
+    }
+    out += escapeMarkup(text.slice(last));
+    return out;
+  }
+
+  function decorateCodeBlocks() {
+    document
+      .querySelectorAll('.code-unit pre[data-lang="mbt"] code')
+      .forEach((code) => {
+        if (code.dataset.decorated === "true") return;
+        const source = code.textContent || "";
+        code.dataset.decorated = "true";
+        code.innerHTML = highlightMoonBit(source);
+        const unit = code.closest(".code-unit");
+        const label = unit ? unit.querySelector(".unit-label") : null;
+        if (!label) return;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "copy-btn";
+        button.textContent = "Copy";
+        button.setAttribute("aria-label", "Copy this code block");
+        button.addEventListener("click", () => {
+          const restore = () => {
+            button.dataset.copied = "false";
+            button.textContent = "Copy";
+          };
+          const mark = () => {
+            button.dataset.copied = "true";
+            button.textContent = "Copied";
+            window.setTimeout(restore, 1500);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(source).then(mark).catch(() => {
+              button.textContent = "Select";
+              window.setTimeout(restore, 1500);
+            });
+          } else {
+            button.textContent = "Select";
+            window.setTimeout(restore, 1500);
+          }
+        });
+        label.appendChild(button);
+      });
+  }
+
+  // API reference filter: narrow declarations by name, signature or comment.
+  function wireApiFilter() {
+    const input = document.getElementById("api-filter");
+    if (!input) return;
+    const count = document.getElementById("api-match");
+    const empty = document.getElementById("api-empty");
+    const rows = Array.from(document.querySelectorAll(".api-pkg .decl"));
+    const sections = Array.from(document.querySelectorAll(".api-pkg"));
+    const total = rows.length;
+    const apply = () => {
+      const query = input.value.trim().toLowerCase();
+      let shown = 0;
+      rows.forEach((row) => {
+        const hit = !query || (row.textContent || "").toLowerCase().includes(query);
+        row.hidden = !hit;
+        if (hit) shown += 1;
+      });
+      sections.forEach((section) => {
+        const any = Array.from(section.querySelectorAll(".decl")).some(
+          (row) => !row.hidden,
+        );
+        section.hidden = !any;
+      });
+      if (count) count.textContent = shown + " / " + total;
+      if (empty) empty.hidden = shown !== 0;
+    };
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        input.value = "";
+        apply();
+        input.blur();
+      }
+    });
+    apply();
+  }
+
+  // Highlight the active guide section or package while scrolling.
+  function wireScrollSpy() {
+    const links = Array.from(
+      document.querySelectorAll('.toc a[href^="#"], .pkg-bay a[href^="#"]'),
+    );
+    if (links.length === 0) return;
+    const map = new Map();
+    links.forEach((link) => {
+      const id = (link.getAttribute("href") || "").slice(1);
+      const target = document.getElementById(id);
+      if (target) map.set(target, link);
+    });
+    if (map.size === 0) return;
+    const setActive = (current) => {
+      links.forEach((link) => {
+        if (link === current) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+    };
+    const hashTarget = document.getElementById(location.hash.slice(1));
+    setActive(map.get(hashTarget) || map.values().next().value);
+    if (!("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        let best = null;
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          if (!best || entry.intersectionRatio > best.intersectionRatio) {
+            best = entry;
+          }
+        });
+        if (best) setActive(map.get(best.target));
+      },
+      { rootMargin: "-18% 0px -62% 0px", threshold: [0, 0.15, 0.4, 0.75] },
+    );
+    map.forEach((_, target) => observer.observe(target));
+  }
+
+  decorateCodeBlocks();
+  wireApiFilter();
+  wireScrollSpy();
+
   // Boot the faceplate state and timers.
   activeZone = read(TZ_KEY) || localZone();
   paintTheme(currentMode());

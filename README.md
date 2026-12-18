@@ -109,10 +109,10 @@ test "readme_spectra" {
 
 ## Documentation
 
-- [Homepage](https://moonbitstack.github.io/moondsp/) — overview, signal chain and window gallery.
+- [Homepage](https://moonbitstack.github.io/moondsp/) — overview with a live scope, interactive calibration dials, the signal chain and window gallery.
 - [Guide](https://moonbitstack.github.io/moondsp/guide.html) — seven progressive sections with compilable snippets and real outputs.
 - [API reference](https://moonbitstack.github.io/moondsp/api.html) — every public declaration, generated from the package interfaces.
-- [Analyzer](https://moonbitstack.github.io/moondsp/analyzer.html) — turn the sample rate, window, filter topology and cutoff live in the browser; the traces, STFT spectrogram and Mel/MFCC heatmaps are computed by the compiled library.
+- [Analyzer](https://moonbitstack.github.io/moondsp/analyzer.html) — turn the sample rate, window, filter topology and cutoff live on the bench, hover the scope, log-frequency STFT and Log-Mel/MFCC maps for exact readouts; every trace and heatmap is computed by the compiled library.
 - [mooncakes](https://mooncakes.io/docs/moonbitstack/moondsp) — package page.
 
 ## License

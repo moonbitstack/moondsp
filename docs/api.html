@@ -53,6 +53,13 @@
       </div>
     </header>
 
+    <div class="bay api-search" role="search">
+      <label for="api-filter">Query</label>
+      <input type="search" id="api-filter" placeholder="Filter declarations by name, signature or description" aria-label="Filter API declarations" autocomplete="off" spellcheck="false">
+      <span class="filter-count" id="api-match">43 / 43</span>
+    </div>
+    <p class="api-empty" id="api-empty" hidden>No declarations match that query.</p>
+
     <nav class="bay pkg-bay" aria-label="Packages">
       <a class="pkg-socket" href="#pkg-root"><span class="socket-led" aria-hidden="true"></span><span class="socket-path">/root</span><span class="socket-count">9</span></a>
       <a class="pkg-socket" href="#pkg-window"><span class="socket-led" aria-hidden="true"></span><span class="socket-path">/window</span><span class="socket-count">2</span></a>

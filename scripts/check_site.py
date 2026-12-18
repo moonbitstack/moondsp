@@ -110,7 +110,12 @@ def check_css(errors: list[str]) -> None:
     css_path = DOCS / "styles" / "instrument.css"
     if not css_path.exists():
         return
-    css = css_path.read_text(encoding="utf-8")
+    entry = css_path.read_text(encoding="utf-8")
+    for imported in re.findall(r'@import\s+url\("\./([^"]+)"\)', entry):
+        if not (DOCS / "styles" / imported).exists():
+            errors.append(f"css: missing imported stylesheet {imported}")
+    layers = sorted((DOCS / "styles").glob("*.css"))
+    css = "\n".join(layer.read_text(encoding="utf-8") for layer in layers)
 
     # Single-side colour bars may not carry a radius.
     for selector, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
@@ -401,6 +406,55 @@ def check_analyzer(errors: list[str], parsed: dict[str, Doc]) -> None:
             errors.append(f"hero.js: reimplements DSP in JS ({forbidden})")
 
 
+def check_enhancements(errors: list[str], parsed: dict[str, Doc]) -> None:
+    index = parsed.get("index.html")
+    if index:
+        for need in (
+            "hero-scope",
+            "hero-sr-dial",
+            "hero-cut-dial",
+            "hero-window-keys",
+            "hero-sr",
+            "hero-win",
+            "hero-cut",
+        ):
+            if need not in index.ids:
+                errors.append(f"index.html: missing #{need}")
+        dials = sorted(
+            a.get("data-hero-window", "")
+            for t, a in index.tags
+            if t == "button" and "data-hero-window" in a
+        )
+        if dials != ["0", "1", "2"]:
+            errors.append(f"index.html: hero window keys are {dials}")
+    analyzer = parsed.get("analyzer.html")
+    if analyzer:
+        for need in ("scope-probe", "spectrum-probe", "feature-probe"):
+            if need not in analyzer.ids:
+                errors.append(f"analyzer.html: missing #{need}")
+    api = parsed.get("api.html")
+    if api:
+        for need in ("api-filter", "api-match", "api-empty"):
+            if need not in api.ids:
+                errors.append(f"api.html: missing #{need}")
+        packages = gen_api.collect_packages()
+        total = sum(len(pkg["entries"]) for pkg in packages)
+        if f'id="api-match">{total} / {total}<' not in (DOCS / "api.html").read_text(encoding="utf-8"):
+            errors.append(f"api.html: filter counter should start at {total} / {total}")
+    css_dir = DOCS / "styles"
+    if (css_dir / "instrument.css").exists():
+        css = "\n".join(
+            layer.read_text(encoding="utf-8") for layer in sorted(css_dir.glob("*.css"))
+        )
+        for needle in (".dial", ".tok-kw", ".api-search", "glass-drift", "bay-rise"):
+            if needle not in css:
+                errors.append(f"css: missing {needle!r} enhancement")
+    for name in ("instrument.js", "hero.js", "analyzer.js"):
+        path = DOCS / "scripts" / name
+        if path.exists() and CJK.search(path.read_text(encoding="utf-8")):
+            errors.append(f"{name}: Chinese text found in script")
+
+
 def check_skills_readme(errors: list[str]) -> None:
     skill = DOCS / "skills" / "moondsp" / "SKILL.md"
     if skill.exists():
@@ -476,6 +530,7 @@ def main() -> int:
     check_api(errors, parsed)
     check_guide(errors, parsed)
     check_analyzer(errors, parsed)
+    check_enhancements(errors, parsed)
     check_skills_readme(errors)
     if errors:
         for item in errors:

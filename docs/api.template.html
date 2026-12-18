@@ -53,6 +53,13 @@
       </div>
     </header>
 
+    <div class="bay api-search" role="search">
+      <label for="api-filter">Query</label>
+      <input type="search" id="api-filter" placeholder="Filter declarations by name, signature or description" aria-label="Filter API declarations" autocomplete="off" spellcheck="false">
+      <span class="filter-count" id="api-match"><!--GEN_MATCH--></span>
+    </div>
+    <p class="api-empty" id="api-empty" hidden>No declarations match that query.</p>
+
     <nav class="bay pkg-bay" aria-label="Packages">
 <!--GEN_PKG_BAY-->
     </nav>

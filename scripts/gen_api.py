@@ -256,6 +256,7 @@ def main() -> int:
         template.replace("<!--GEN_PKG_BAY-->", bay_links)
         .replace("<!--GEN_API-->", sections)
         .replace("<!--GEN_SUMMARY-->", html.escape(body_summary))
+        .replace("<!--GEN_MATCH-->", f"{total} / {total}")
     )
     page = apply_facts(page, facts)
 

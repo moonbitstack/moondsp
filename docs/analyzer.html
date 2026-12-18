@@ -98,7 +98,7 @@
       <div class="displays">
         <section class="bay scope-bay">
           <div class="bay-head"><span class="bay-title">Scope · time domain</span><span class="readout" id="scope-readout">Waiting for engine</span></div>
-          <div class="screen"><canvas id="scope-canvas" aria-label="Time-domain input and filtered waveform"></canvas></div>
+          <div class="screen"><canvas id="scope-canvas" aria-label="Time-domain input and filtered waveform"></canvas><div class="probe" id="scope-probe" aria-hidden="true">Point at the trace</div></div>
           <div class="legend-row">
             <span class="legend-a">CH1 · Input signal</span>
             <span class="legend-b">CH2 · Filter output</span>
@@ -109,8 +109,8 @@
         <div class="two-up">
           <section class="bay">
             <div class="bay-head"><span class="bay-title">STFT · spectrum</span><span class="readout" id="peak-readout">Peak —</span></div>
-            <div class="screen"><canvas id="spectrogram-canvas" aria-label="STFT magnitude spectrogram over time and frequency"></canvas></div>
-            <div class="legend-row"><span>Frames →</span><span>Frequency ↑ 0 to Nyquist</span><span id="cutoff-note">Cutoff line</span></div>
+            <div class="screen"><canvas id="spectrogram-canvas" aria-label="STFT magnitude spectrogram over time and log frequency"></canvas><div class="probe" id="spectrum-probe" aria-hidden="true">Point at the map</div></div>
+            <div class="legend-row"><span>Frames →</span><span>Log frequency ↑ 40 Hz to Nyquist</span><span id="cutoff-note">Cutoff line</span></div>
           </section>
 
           <section class="bay">
@@ -121,7 +121,7 @@
                 <button type="button" class="seg-key mini" data-feature="mel" aria-pressed="true">Log-Mel</button>
               </div>
             </div>
-            <div class="screen"><canvas id="features-canvas" aria-label="MFCC or log-Mel feature heat map over frames"></canvas></div>
+            <div class="screen"><canvas id="features-canvas" aria-label="MFCC or log-Mel feature heat map over frames"></canvas><div class="probe" id="feature-probe" aria-hidden="true">Point at the map</div></div>
             <div class="scale-row"><span>Low</span><span class="scale-bar"></span><span>High</span><span id="feature-note">Log-Mel · 24 bands</span></div>
           </section>
         </div>

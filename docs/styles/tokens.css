@@ -1,0 +1,286 @@
+/* MD-1 tokens: palette, reset, selection and scrollbars. */
+/* moondsp MD-1 instrument faceplate theme.
+   One material language: anodised chassis, phosphor glass, engraved legends. */
+
+:root {
+  color-scheme: dark;
+  --bg: #070b09;
+  --bg-2: #09110d;
+  --chassis: #0c1310;
+  --panel: #0f1814;
+  --panel-2: #131f19;
+  --panel-3: #0a110e;
+  --ink: #e8f3ec;
+  --ink-strong: #f5fcf8;
+  --muted: #98ad9f;
+  --faint: #6c8175;
+  --line: rgba(160, 240, 200, 0.18);
+  --line-strong: rgba(160, 240, 200, 0.36);
+  --accent: #62f0ab;
+  --accent-strong: #8bffc4;
+  --accent-ink: #04160d;
+  --accent-2: #ffb65c;
+  --shadow: rgba(0, 0, 0, 0.55);
+  --screen-bg: #04100a;
+  --canvas-bg: #04100a;
+  --screen-edge: #0b1a13;
+  --canvas-raw: rgb(255, 182, 92);
+  --canvas-trace: rgb(125, 255, 189);
+  --canvas-glow: rgba(98, 240, 171, 0.55);
+  --canvas-grid: rgba(110, 235, 170, 0.13);
+  --canvas-grid-strong: rgba(110, 235, 170, 0.3);
+  --canvas-text: rgb(182, 226, 202);
+  --canvas-map-0: rgb(5, 19, 14);
+  --canvas-map-1: rgb(18, 138, 98);
+  --canvas-map-2: rgb(185, 255, 221);
+  --canvas-map-warm: rgb(255, 182, 92);
+  --screw-hi: #4a5b51;
+  --screw-lo: #121b16;
+  --screw-edge: #050907;
+  --selection-bg: rgba(98, 240, 171, 0.28);
+  --code-bg: #0a120e;
+  --out-bg: #0c1611;
+  --out-ink: #c8f3dc;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 3px;
+  --chamfer: 12px;
+  --knob-hi: #64786b;
+  --knob-mid: #22332a;
+  --knob-lo: #080d0a;
+  --glass-sheen: rgba(205, 255, 232, 0.055);
+  --grain-opacity: 0.032;
+  --screen-vignette: rgba(0, 0, 0, 0.52);
+  --tok-key: #ffc072;
+  --tok-str: #94ffd1;
+  --tok-num: #ffd591;
+  --tok-com: #688576;
+  --tok-att: #8fd0ff;
+  --tok-type: #dcf8ea;
+  --tok-fn: #f6fff9;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #e6e0cf;
+  --bg-2: #ded7c4;
+  --chassis: #d6cfba;
+  --panel: #f6f2e5;
+  --panel-2: #ece6d4;
+  --panel-3: #e2dbc8;
+  --ink: #16261f;
+  --ink-strong: #0b1913;
+  --muted: #4e6459;
+  --faint: #6e8377;
+  --line: rgba(17, 46, 34, 0.22);
+  --line-strong: rgba(17, 46, 34, 0.42);
+  --accent: #0d7b57;
+  --accent-strong: #07563d;
+  --accent-ink: #f6fff9;
+  --accent-2: #a8500d;
+  --shadow: rgba(70, 58, 34, 0.22);
+  --screen-bg: #f1ecdd;
+  --canvas-bg: #f1ecdd;
+  --screen-edge: #d3cbb5;
+  --canvas-raw: rgb(168, 80, 13);
+  --canvas-trace: rgb(10, 104, 72);
+  --canvas-glow: rgba(13, 123, 87, 0.24);
+  --canvas-grid: rgba(13, 123, 87, 0.16);
+  --canvas-grid-strong: rgba(13, 123, 87, 0.32);
+  --canvas-text: rgb(43, 72, 58);
+  --canvas-map-0: rgb(240, 235, 222);
+  --canvas-map-1: rgb(70, 161, 128);
+  --canvas-map-2: rgb(8, 62, 45);
+  --canvas-map-warm: rgb(184, 90, 24);
+  --screw-hi: #f8f4e8;
+  --screw-lo: #9c947e;
+  --screw-edge: #6f6856;
+  --selection-bg: rgba(13, 123, 87, 0.22);
+  --code-bg: #ece5d2;
+  --out-bg: #e9e2ce;
+  --out-ink: #0c4b37;
+  --knob-hi: #fbf7ec;
+  --knob-mid: #cbc2ac;
+  --knob-lo: #655c49;
+  --glass-sheen: rgba(255, 255, 248, 0.3);
+  --grain-opacity: 0.04;
+  --screen-vignette: rgba(96, 82, 55, 0.13);
+  --tok-key: #9c4a06;
+  --tok-str: #0a6c4a;
+  --tok-num: #8a4b0b;
+  --tok-com: #677c70;
+  --tok-att: #185b87;
+  --tok-type: #0f3427;
+  --tok-fn: #0b1b14;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+  font-variant-ligatures: no-contextual;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.62;
+  background:
+    radial-gradient(900px 480px at 82% -8%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 62%),
+    radial-gradient(700px 400px at -5% 30%, color-mix(in srgb, var(--accent-2) 7%, transparent), transparent 60%),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--ink) 3%, transparent) 0 1px, transparent 1px 5px),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+  -webkit-user-select: none;
+  user-select: none;
+  overflow-x: clip;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+pre,
+code,
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+img,
+svg,
+canvas,
+a {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  font-variant-ligatures: no-contextual;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--selection-bg);
+  color: var(--ink-strong);
+}
+
+/* Page scrollbar: hidden thumb at the top, always shown after leaving it. */
+@supports selector(::-webkit-scrollbar) {
+  html::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  html::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  html::-webkit-scrollbar-thumb {
+    border-radius: 99px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+    background-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  html.at-top::-webkit-scrollbar-thumb {
+    background-color: transparent;
+  }
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--accent) 55%, transparent) transparent;
+  }
+  html.at-top {
+    scrollbar-color: transparent transparent;
+  }
+  pre,
+  .tz-pop {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--accent) 45%, transparent) transparent;
+  }
+}
+
+*::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  background-color: color-mix(in srgb, var(--ink) 20%, transparent);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--accent) 62%, transparent);
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.shell {
+  width: min(1220px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 200;
+  padding: 10px 16px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.skip:focus {
+  left: 12px;
+  top: 12px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
