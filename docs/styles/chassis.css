@@ -54,6 +54,11 @@
   transform: translateY(-1px) rotate(-2deg);
 }
 
+/* The 3% alternate mark swaps before first paint; keep its slots blank until then. */
+html[data-logo="alt"] img[data-logo] {
+  visibility: hidden;
+}
+
 .brand-copy {
   display: flex;
   flex-direction: column;

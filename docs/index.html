@@ -7,7 +7,8 @@
   <meta name="description" content="moondsp: spectral windows, FIR/IIR/Biquad filters, STFT/ISTFT, Welch PSD, polyphase resampling, Mel/MFCC features and Haar wavelets for MoonBit.">
   <meta name="theme-color" content="#070b09">
   <script>(function(){try{var m=sessionStorage.getItem("moondsp.theme")||"system";var z=sessionStorage.getItem("moondsp.tz")||Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";var h=23;try{var p=new Intl.DateTimeFormat("en-GB",{hour:"numeric",hour12:false,timeZone:z}).formatToParts(new Date());var x=p.find(function(v){return v.type==="hour"});h=x?Number(x.value)%24:0}catch(e){}var sys=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;var t=m==="light"?"light":m==="dark"?"dark":m==="scheduled"?((h>=7&&h<19)?"light":"dark"):(sys?"dark":"light");document.documentElement.dataset.theme=t;document.documentElement.dataset.themeMode=m}catch(e){document.documentElement.dataset.theme="dark"}})();</script>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><defs><linearGradient id='g' x1='12' y1='106' x2='116' y2='24' gradientUnits='userSpaceOnUse'><stop offset='0' stop-color='%230a5f45'/><stop offset='1' stop-color='%237cf3b9'/></linearGradient></defs><path d='M15 104C15 60 28 27 45 27C60 27 64 60 64 79C64 60 68 27 83 27C100 27 113 60 113 104' fill='none' stroke='url(%23g)' stroke-width='15' stroke-linecap='round'/><path d='M26 78C34 74 38 60 45 60C52 60 54 82 62 82C70 82 74 54 82 54C90 54 93 74 102 74' fill='none' stroke='%23ffb65c' stroke-width='5' stroke-linecap='round'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><defs><linearGradient id='b' x1='16' y1='6' x2='112' y2='122' gradientUnits='userSpaceOnUse'><stop offset='0' stop-color='%232a4034'/><stop offset='.42' stop-color='%23131f19'/><stop offset='1' stop-color='%23060c09'/></linearGradient><radialGradient id='s' cx='.44' cy='.4' r='.72'><stop offset='0' stop-color='%23103426'/><stop offset='.58' stop-color='%23071811'/><stop offset='1' stop-color='%23030a07'/></radialGradient><linearGradient id='t' x1='24' y1='86' x2='104' y2='44' gradientUnits='userSpaceOnUse'><stop offset='0' stop-color='%23c4ffe0'/><stop offset='1' stop-color='%232fd68e'/></linearGradient></defs><rect x='5' y='5' width='118' height='118' rx='24' fill='url(%23b)'/><rect x='15' y='15' width='98' height='98' rx='15' fill='%23040c08'/><rect x='17' y='17' width='94' height='94' rx='13' fill='url(%23s)'/><path d='M24 86H40C43.5 86 42.5 50 47 50C49.5 50 49.5 36 53.5 36C58.5 36 58.5 50 65 50H82C85 50 85 86 90 86C93 86 92.5 96 97 96C101.5 96 101 86 105 86' fill='none' stroke='url(%23t)' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/><path d='M40 25V104' stroke='%23ffb65c' stroke-width='2.4' stroke-dasharray='4 7' opacity='.8'/><circle cx='40' cy='86' r='5.5' fill='%23ffb65c'/></svg>">
+  <script src="./scripts/logo.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -18,7 +19,7 @@
   <div class="faceplate-wrap">
     <header class="faceplate shell">
       <a class="brand" href="./index.html" aria-label="moondsp overview">
-        <img class="brand-mark" src="./assets/logo.svg" alt="" width="40" height="40">
+        <img class="brand-mark" data-logo src="./assets/logo.svg" alt="" width="40" height="40">
         <span class="brand-copy">
           <span class="brand-model">MD-1 · Signal processor</span>
           <span class="brand-name">moondsp</span>
@@ -244,7 +245,7 @@ println("frames=\{frames.length()} cepstra=\{cepstra[0].length()}")</code></pre>
     <div class="shell">
       <div class="footer-grid">
         <div class="foot-brand">
-          <img src="./assets/logo.svg" alt="" width="34" height="34">
+          <img data-logo src="./assets/logo.svg" alt="" width="34" height="34">
           <div><strong>moondsp</strong><span>MD-1 · Signal processing for MoonBit</span></div>
         </div>
         <div class="foot-cell">

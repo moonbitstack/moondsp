@@ -67,8 +67,10 @@ def check_required(errors: list[str]) -> None:
         "docs/api.template.html",
         "docs/analyzer.html",
         "docs/assets/logo.svg",
+        "docs/assets/logo-alt.svg",
         "docs/styles/instrument.css",
         "docs/scripts/instrument.js",
+        "docs/scripts/logo.js",
         "docs/scripts/analyzer.js",
         "docs/scripts/hero.js",
         "docs/skills/moondsp/SKILL.md",
@@ -81,29 +83,43 @@ def check_required(errors: list[str]) -> None:
 
 
 def check_logo(errors: list[str]) -> None:
-    path = DOCS / "assets" / "logo.svg"
+    ns = "{http://www.w3.org/2000/svg}"
+    for filename in ("logo.svg", "logo-alt.svg"):
+        path = DOCS / "assets" / filename
+        if not path.exists():
+            continue
+        try:
+            tree = ET.parse(path)
+        except ET.ParseError as bad:
+            errors.append(f"{filename}: not well-formed ({bad})")
+            continue
+        root = tree.getroot()
+        if root.tag != f"{ns}svg":
+            errors.append(f"{filename}: root element is not svg with namespace")
+        if root.get("viewBox") != "0 0 128 128":
+            errors.append(f"{filename}: expected viewBox 0 0 128 128")
+        if root.find(f"{ns}title") is None:
+            errors.append(f"{filename}: missing title element")
+        if any(True for _ in root.iter(f"{ns}image")):
+            errors.append(f"{filename}: embedded raster image")
+        paths = list(root.iter(f"{ns}path"))
+        if len(paths) < 2:
+            errors.append(f"{filename}: expected continuous curved path shapes")
+        if not any("C" in (p.get("d") or "") for p in paths):
+            errors.append(f"{filename}: no cubic curve in path data")
+
+
+def check_logo_swap(errors: list[str]) -> None:
+    path = DOCS / "scripts" / "logo.js"
     if not path.exists():
         return
-    try:
-        tree = ET.parse(path)
-    except ET.ParseError as bad:
-        errors.append(f"logo.svg: not well-formed ({bad})")
-        return
-    root = tree.getroot()
-    ns = "{http://www.w3.org/2000/svg}"
-    if root.tag != f"{ns}svg":
-        errors.append("logo.svg: root element is not svg with namespace")
-    if root.get("viewBox") != "0 0 128 128":
-        errors.append("logo.svg: expected viewBox 0 0 128 128")
-    if root.find(f"{ns}title") is None:
-        errors.append("logo.svg: missing title element")
-    if any(True for _ in root.iter(f"{ns}image")):
-        errors.append("logo.svg: embedded raster image")
-    paths = list(root.iter(f"{ns}path"))
-    if len(paths) < 2:
-        errors.append("logo.svg: expected continuous curved path shapes")
-    if not any("C" in (p.get("d") or "") for p in paths):
-        errors.append("logo.svg: no cubic curve in path data")
+    text = path.read_text(encoding="utf-8")
+    for needle in ("0.03", "logo-alt.svg", "[data-logo]"):
+        if needle not in text:
+            errors.append(f"logo.js: missing {needle!r}")
+    css = "\n".join(p.read_text(encoding="utf-8") for p in (DOCS / "styles").glob("*.css"))
+    if 'html[data-logo="alt"]' not in css:
+        errors.append("css: missing pending alternate-logo rule")
 
 
 def check_css(errors: list[str]) -> None:
@@ -223,6 +239,13 @@ def check_pages(errors: list[str]) -> dict[str, Doc]:
             errors.append(f"{name}: no stylesheet")
         if not any(t == "img" and a.get("src") == "./assets/logo.svg" for t, a in tags):
             errors.append(f"{name}: header/footer logo not linked")
+        if not any(
+            t == "img" and a.get("src") == "./assets/logo.svg" and "data-logo" in a
+            for t, a in tags
+        ):
+            errors.append(f"{name}: logo images lack the data-logo hook")
+        if not any(t == "script" and a.get("src") == "./scripts/logo.js" for t, a in tags):
+            errors.append(f"{name}: logo variant script not linked")
 
         # Top and bottom repository entries.
         repo_links = [
@@ -470,7 +493,7 @@ def check_enhancements(errors: list[str], parsed: dict[str, Doc]) -> None:
         for needle in (".dial", ".tok-kw", ".api-search", "glass-drift", "bay-rise"):
             if needle not in css:
                 errors.append(f"css: missing {needle!r} enhancement")
-    for name in ("instrument.js", "hero.js", "analyzer.js"):
+    for name in ("instrument.js", "logo.js", "hero.js", "analyzer.js"):
         path = DOCS / "scripts" / name
         if path.exists() and CJK.search(path.read_text(encoding="utf-8")):
             errors.append(f"{name}: Chinese text found in script")
@@ -546,6 +569,7 @@ def main() -> int:
     errors: list[str] = []
     check_required(errors)
     check_logo(errors)
+    check_logo_swap(errors)
     check_css(errors)
     parsed = check_pages(errors)
     check_api(errors, parsed)

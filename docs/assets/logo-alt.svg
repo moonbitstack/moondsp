@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">moondsp — Wave Terminator</title>
+  <defs>
+    <linearGradient id="moon" x1="14" y1="14" x2="102" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e4fff1"/>
+      <stop offset=".38" stop-color="#8cf8c4"/>
+      <stop offset=".78" stop-color="#46e39f"/>
+      <stop offset="1" stop-color="#17b574"/>
+    </linearGradient>
+    <linearGradient id="pulse" x1="23" y1="60" x2="106" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe2b4"/>
+      <stop offset=".55" stop-color="#ffbd66"/>
+      <stop offset="1" stop-color="#ffb65c"/>
+    </linearGradient>
+    <filter id="warm" x="-30%" y="-40%" width="160%" height="180%">
+      <feGaussianBlur stdDeviation="3.4"/>
+    </filter>
+  </defs>
+
+  <path d="M57.46 18.07 A46 46 0 1 0 101.42 84.01 A40 40 0 0 1 57.46 18.07 Z" fill="url(#moon)"/>
+  <path d="M23 66 H36 C39 66 38 42 43 42 C47 42 46 66 51 66 C54 66 53 86 58 86 C63 86 62 34 68 34 C74 34 73 66 79 66 H105" fill="none" stroke="#ffb65c" stroke-width="12" opacity=".42" filter="url(#warm)"/>
+  <path d="M23 66 H36 C39 66 38 42 43 42 C47 42 46 66 51 66 C54 66 53 86 58 86 C63 86 62 34 68 34 C74 34 73 66 79 66 H105" fill="none" stroke="url(#pulse)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
