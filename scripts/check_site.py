@@ -417,6 +417,13 @@ def check_enhancements(errors: list[str], parsed: dict[str, Doc]) -> None:
             "hero-sr",
             "hero-win",
             "hero-cut",
+            "hero-level",
+            "hero-level-value",
+            "hero-peak",
+            "hero-frames",
+            "gallery-legend",
+            "gallery-probe",
+            "outro-title",
         ):
             if need not in index.ids:
                 errors.append(f"index.html: missing #{need}")
@@ -427,6 +434,20 @@ def check_enhancements(errors: list[str], parsed: dict[str, Doc]) -> None:
         )
         if dials != ["0", "1", "2"]:
             errors.append(f"index.html: hero window keys are {dials}")
+        switches = sorted(
+            a.get("data-gallery-key", "")
+            for t, a in index.tags
+            if t == "button" and "data-gallery-key" in a
+        )
+        if switches != ["blackman", "hamming", "hann", "kaiser"]:
+            errors.append(f"index.html: gallery keys are {switches}")
+        leds = sum(
+            1
+            for t, a in index.tags
+            if t == "span" and "led-seg" in (a.get("class") or "").split()
+        )
+        if leds != 12:
+            errors.append(f"index.html: expected 12 level segments, got {leds}")
     analyzer = parsed.get("analyzer.html")
     if analyzer:
         for need in ("scope-probe", "spectrum-probe", "feature-probe"):

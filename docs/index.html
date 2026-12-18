@@ -84,14 +84,36 @@
               <button type="button" class="seg-key" data-hero-window="2" aria-pressed="false">Blackman</button>
             </div>
           </div>
+          <div class="hero-meterbar" aria-label="Live measurements">
+            <div class="meter-unit meter-level">
+              <span class="dial-caption">Filtered level</span>
+              <div class="meter-line">
+                <div class="led-bar" id="hero-level" role="meter" aria-label="Filtered output level" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0">
+                  <span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span><span class="led-seg"></span>
+                </div>
+                <output class="meter-number" id="hero-level-value">—</output>
+              </div>
+            </div>
+            <div class="meter-unit">
+              <span class="dial-caption">Peak bin</span>
+              <span class="meter-line"><output class="meter-number" id="hero-peak">—</output><span class="meter-unit-label">Hz</span></span>
+            </div>
+            <div class="meter-unit">
+              <span class="dial-caption">Frames</span>
+              <span class="meter-line"><output class="meter-number" id="hero-frames">—</output><span class="meter-unit-label">× 129</span></span>
+            </div>
+          </div>
         </div>
-        <p class="pod-note">Drag a dial or pick a window — the trace is recomputed by the compiled library.</p>
+        <p class="pod-note">Drag a dial or pick a window — the trace, meter and peak bin are recomputed by the compiled library.</p>
       </div>
     </section>
 
     <section class="section" aria-labelledby="chain-title">
       <div class="section-head">
-        <h2 id="chain-title">The signal chain</h2>
+        <div class="section-title">
+          <p class="eyebrow">Signal path · 01</p>
+          <h2 id="chain-title">The signal chain</h2>
+        </div>
         <p>Six packages, each with one job. Import the root facade for the common steps, or reach straight into a sub-package when you want the whole toolbox.</p>
       </div>
       <div class="rack">
@@ -142,19 +164,20 @@
 
     <section class="section bay gallery-bay" aria-labelledby="gallery-title">
       <div class="gallery-copy">
-        <p class="eyebrow">Specimen shelf</p>
+        <p class="eyebrow">Specimen shelf · 02</p>
         <h2 id="gallery-title">Windows, drawn by the library</h2>
-        <p>Four classic windows, generated at 160 samples by the same <code>window.generate</code> call the analyzer uses. Symmetric edges, flat or rounded tops, and the same taper on both sides.</p>
-        <ul class="legend-list">
-          <li><span class="swatch"></span>Hann</li>
-          <li><span class="swatch w2"></span>Hamming</li>
-          <li><span class="swatch w3"></span>Blackman</li>
-          <li><span class="swatch w4"></span>Kaiser, beta 6.0</li>
-        </ul>
+        <p>Four classic windows, generated at 160 samples by the same <code>window.generate</code> call the analyzer uses. Pick a trace, then point at the plot to inspect a sample.</p>
+        <div class="legend-list" id="gallery-legend" role="group" aria-label="Highlight a window trace">
+          <button type="button" class="legend-key" data-gallery-key="hann" aria-pressed="true"><span class="swatch"></span>Hann</button>
+          <button type="button" class="legend-key" data-gallery-key="hamming" aria-pressed="false"><span class="swatch w2"></span>Hamming</button>
+          <button type="button" class="legend-key" data-gallery-key="blackman" aria-pressed="false"><span class="swatch w3"></span>Blackman</button>
+          <button type="button" class="legend-key" data-gallery-key="kaiser" aria-pressed="false"><span class="swatch w4"></span>Kaiser, beta 6.0</button>
+        </div>
+        <p class="gallery-note">The <code>WindowKind</code> enum carries all six families; the analyzer uses the same call for its STFT framing.</p>
       </div>
       <div class="crt-bezel">
         <div class="crt-meta"><span>Trace gallery</span><span>window.generate</span></div>
-        <div class="screen"><canvas id="window-gallery" aria-label="Hann, Hamming, Blackman and Kaiser windows plotted from the compiled moondsp engine"></canvas></div>
+        <div class="screen"><canvas id="window-gallery" aria-label="Hann, Hamming, Blackman and Kaiser windows plotted from the compiled moondsp engine"></canvas><div class="probe" id="gallery-probe" aria-hidden="true">Point at the curves</div></div>
       </div>
     </section>
 
@@ -167,7 +190,7 @@
 
     <section class="section split" aria-labelledby="start-title">
       <div class="bay prose-block">
-        <p class="eyebrow">First signal</p>
+        <p class="eyebrow">First signal · 03</p>
         <h2 id="start-title">From a tone to a cepstrum in one page</h2>
         <p>Add the module, import the facade, and pass plain <code>Array[Double]</code> values between stages. Nothing hides an FFT, a filter state or a window behind a callback you cannot replace.</p>
         <ul class="check-list">
@@ -200,6 +223,19 @@ println("frames=\{frames.length()} cepstra=\{cepstra[0].length()}")</code></pre>
           <div class="unit-label"><b>Output</b><span>js · native · wasm</span></div>
           <pre data-lang="out"><code>frames=3 cepstra=8</code></pre>
         </div>
+      </div>
+    </section>
+
+    <section class="section bay outro-bay" aria-labelledby="outro-title">
+      <div class="outro-copy">
+        <p class="eyebrow">Bench open · MD-1</p>
+        <h2 id="outro-title">Take it to the bench.</h2>
+        <p>Turn the live dials on the analyzer, follow the seven-step guide, or look up any of the <span data-fact="declarations">43</span> declarations in the generated reference.</p>
+      </div>
+      <div class="outro-actions">
+        <a class="key-btn primary" href="./analyzer.html">Open the analyzer</a>
+        <a class="key-btn" href="./guide.html">Read the guide</a>
+        <a class="key-btn" href="./api.html">API reference</a>
       </div>
     </section>
   </main>
