@@ -115,6 +115,10 @@ test "readme_spectra" {
 - [Analyzer](https://moonbitstack.github.io/moondsp/analyzer.html) — turn the sample rate, window, filter topology and cutoff live on the bench, hover the scope, log-frequency STFT and Log-Mel/MFCC maps for exact readouts; every trace and heatmap is computed by the compiled library.
 - [mooncakes](https://mooncakes.io/docs/moonbitstack/moondsp) — package page.
 
+## Conformance
+
+CI verifies all targets on `ubuntu-26.04`, `macos-26`, and `windows-2025`, and runs a parallel `conformance` job covering `moon prove src/laws` formal invariants, `scripts/verify_dsp_ref.py`, `moon test` conformance suite.
+
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
