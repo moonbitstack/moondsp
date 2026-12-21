@@ -1,4 +1,6 @@
 import {
   "moonbitlang/core/math",
   "moonbitstack/moondsp/window",
+  "moonbitstack/moonvec/fft",
+  "moonbitstack/moonnum",
 }

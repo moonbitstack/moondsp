@@ -3,21 +3,35 @@ package "moonbitstack/moondsp"
 
 import {
   "moonbitstack/moondsp/filter",
+  "moonbitstack/moondsp/spectral",
+  "moonbitstack/moondsp/wavelet",
   "moonbitstack/moonnum",
 }
 
 // Values
 pub fn butter_lowpass_sos(Int32, Double) -> Array[@filter.SosSection]
 
+pub fn butter_sos(Int32, Double, mode? : @filter.BandMode, high_norm? : Double) -> Array[@filter.SosSection]
+
+pub fn cqt(ArrayView[Double], Double, hop_length? : Int32, fmin? : Double, n_bins? : Int32, bins_per_octave? : Int32) -> Array[Array[@moonnum.Complex]]
+
+pub fn dwt(ArrayView[Double], kind? : @wavelet.WaveletKind) -> (Array[Double], Array[Double])
+
 pub fn filtfilt_sos(ArrayView[@filter.SosSection], ArrayView[Double]) -> Array[Double]
+
+pub fn find_peaks(ArrayView[Double], height? : Double, distance? : Int32, prominence? : Double) -> (Array[Int32], @spectral.PeakProps)
 
 pub fn hamming(Int32, periodic? : Bool) -> Array[Double]
 
 pub fn hann(Int32, periodic? : Bool) -> Array[Double]
 
+pub fn idwt(ArrayView[Double], ArrayView[Double], kind? : @wavelet.WaveletKind) -> Array[Double]
+
 pub fn istft(ArrayView[Array[@moonnum.Complex]], Int32, Int32, ArrayView[Double], length? : Int32) -> Array[Double]
 
 pub fn kaiser(Int32, Double, periodic? : Bool) -> Array[Double]
+
+pub fn lpc(ArrayView[Double], Int32) -> Array[Double]
 
 pub fn mfcc(ArrayView[Double], Double, Int32, Int32, Int32, Int32) -> Array[Array[Double]]
 

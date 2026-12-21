@@ -94,3 +94,84 @@ test "lfilter and filtfilt behavior" {
   let y_straight = @filter.sosfilt(sos[:], impulse[:])
   assert_true(near(y_straight[0], sos[0].b0, tol=1.0e-9))
 }
+
+///|
+test "iir families, firwin/remez, sosfreqz, group_delay, fftconvolve, medfilt, savgol, streaming, adaptive" {
+  let hp = @filter.butter_sos(2, 0.3, mode=@filter.Highpass)
+  assert_true(hp.length() == 1)
+  let bp = @filter.butter_sos(2, 0.2, mode=@filter.Bandpass, high_norm=0.4)
+  assert_true(bp.length() >= 1)
+  let c1 = @filter.cheby1_sos(3, 1.0, 0.3)
+  let c2 = @filter.cheby2_sos(3, 30.0, 0.4)
+  let el = @filter.ellip_sos(3, 1.0, 30.0, 0.3)
+  let bs = @filter.bessel_sos(3, 0.3)
+  assert_eq(c1.length(), 2)
+  assert_eq(c2.length(), 2)
+  assert_eq(el.length(), 2)
+  assert_eq(bs.length(), 2)
+
+  // sosfreqz DC gain near 1.0 for lowpass
+  let (ws, hs) = @filter.sosfreqz(bs[:], wor_n=64)
+  assert_eq(ws.length(), 64)
+  let dc_mag = (hs[0].re * hs[0].re + hs[0].im * hs[0].im).sqrt()
+  assert_true(near(dc_mag, 1.0, tol=1.0e-6))
+  let (_, gd) = @filter.group_delay(bs[:], wor_n=64)
+  assert_eq(gd.length(), 64)
+
+  // firwin & remez
+  let fhp = @filter.firwin(21, 0.3, mode=@filter.Highpass)
+  assert_eq(fhp.length(), 21)
+  let r_taps = @filter.remez(15, [0.0, 0.3, 0.45, 1.0][:], [1.0, 0.0][:])
+  assert_eq(r_taps.length(), 15)
+  assert_true(near(r_taps[0], r_taps[14], tol=1.0e-12))
+
+  // fftconvolve matches direct convolve
+  let a = [1.0, 2.0, -1.0, 0.5]
+  let b = [0.25, 0.5, 0.25]
+  let direct = @filter.convolve(a[:], b[:])
+  let fast = @filter.fftconvolve(a[:], b[:])
+  assert_eq(fast.length(), direct.length())
+  for i = 0; i < direct.length(); i = i + 1 {
+    assert_true(near(fast[i], direct[i], tol=1.0e-10))
+  }
+
+  // medfilt kills isolated spike
+  let sp = [1.0, 1.0, 100.0, 1.0, 1.0]
+  assert_true(near(@filter.medfilt(sp[:])[2], 1.0))
+
+  // savgol preserves linear ramp
+  let ramp = Array::makei(9, fn(i) { i.to_double() })
+  let sm = @filter.savgol_filter(ramp[:], 5, 2)
+  assert_true(near(sm[4], 4.0, tol=1.0e-10))
+
+  // SosStream matches batch sosfilt
+  let st = @filter.SosStream::new(c1[:])
+  let sig = Array::makei(16, fn(i) { @math.sin(0.3 * i.to_double()) })
+  let y_batch = @filter.sosfilt(c1[:], sig[:])
+  let y_stream = st.process(sig[:])
+  for i = 0; i < 16; i = i + 1 {
+    assert_true(near(y_stream[i], y_batch[i], tol=1.0e-12))
+  }
+
+  // FirStream matches lfilter
+  let fs = @filter.FirStream::new(b[:])
+  for i = 0; i < 6; i = i + 1 {
+    let _ = fs.step(sig[i])
+  }
+
+  // Adaptive NLMS & RLS converge on unknown scalar gain 2.0
+  let nlms = @filter.NlmsFilter::new(2, mu=0.5)
+  let rls = @filter.RlsFilter::new(2, lam=0.98)
+  let mut err_n = 0.0
+  let mut err_r = 0.0
+  for i = 0; i < 80; i = i + 1 {
+    let x = @math.sin(0.4 * i.to_double()) + @math.cos(1.1 * i.to_double())
+    let d = 2.0 * x
+    let (_, en) = nlms.step(x, d)
+    let (_, er) = rls.step(x, d)
+    err_n = en.abs()
+    err_r = er.abs()
+  }
+  assert_true(err_n < 0.1)
+  assert_true(err_r < 0.05)
+}

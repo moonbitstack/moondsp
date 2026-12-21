@@ -1,7 +1,15 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "moonbitstack/moondsp/acoustic"
 
+import {
+  "moonbitstack/moonnum",
+}
+
 // Values
+pub fn chroma_stft(ArrayView[Double], Double, n_fft? : Int32, hop_length? : Int32) -> Array[Array[Double]]
+
+pub fn cqt(ArrayView[Double], Double, hop_length? : Int32, fmin? : Double, n_bins? : Int32, bins_per_octave? : Int32) -> Array[Array[@moonnum.Complex]]
+
 pub fn delta(ArrayView[Array[Double]]) -> Array[Array[Double]]
 
 pub fn dwt2_haar(ArrayView[Array[Double]]) -> (Array[Array[Double]], Array[Array[Double]], Array[Array[Double]], Array[Array[Double]])
@@ -12,7 +20,9 @@ pub fn hz_to_mel(Double) -> Double
 
 pub fn idwt_haar(ArrayView[Double], ArrayView[Double]) -> Array[Double]
 
-pub fn mel_filterbank(Double, Int32, Int32, fmin? : Double, fmax? : Double) -> Array[Array[Double]]
+pub fn lpc(ArrayView[Double], Int32) -> Array[Double]
+
+pub fn mel_filterbank(Double, Int32, Int32, fmin? : Double, fmax? : Double, scale? : MelScale, norm? : Bool) -> Array[Array[Double]]
 
 pub fn mel_to_hz(Double) -> Double
 
@@ -20,11 +30,33 @@ pub fn melspectrogram(ArrayView[Double], Double, Int32, Int32, Int32) -> Array[A
 
 pub fn mfcc(ArrayView[Double], Double, Int32, Int32, Int32, Int32) -> Array[Array[Double]]
 
+pub fn pyin(ArrayView[Double], Double, frame_length? : Int32, hop_length? : Int32, fmin? : Double, fmax? : Double) -> PitchTrack
+
+pub fn spectral_centroid(ArrayView[Double], Double, n_fft? : Int32, hop_length? : Int32) -> Array[Double]
+
+pub fn spectral_gate(ArrayView[Double], ArrayView[Double], n_fft? : Int32, hop_length? : Int32, attenuation? : Double, threshold_ratio? : Double) -> Array[Double]
+
+pub fn spectral_rolloff(ArrayView[Double], Double, n_fft? : Int32, hop_length? : Int32, roll_percent? : Double) -> Array[Double]
+
+pub fn vad_segments(ArrayView[Double], frame_length? : Int32, hop_length? : Int32, threshold? : Double) -> Array[(Int32, Int32)]
+
 pub fn yin_pitch(ArrayView[Double], Double, fmin? : Double, fmax? : Double) -> Double
+
+pub fn zero_crossing_rate(ArrayView[Double], frame_length? : Int32, hop_length? : Int32) -> Array[Double]
 
 // Errors
 
 // Types and methods
+#derive(Eq)
+pub(all) enum MelScale {
+  Htk
+  Slaney
+}
+
+pub(all) struct PitchTrack {
+  f0 : Array[Double]
+  voiced_prob : Array[Double]
+}
 
 // Type aliases
 

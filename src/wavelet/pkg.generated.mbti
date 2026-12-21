@@ -1,0 +1,59 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondsp/wavelet"
+
+import {
+  "moonbitstack/moonnum",
+}
+
+// Values
+pub fn cwt(ArrayView[Double], ArrayView[Double], kind? : CwtKind, omega0? : Double) -> Array[Array[@moonnum.Complex]]
+
+pub fn dwt(ArrayView[Double], kind? : WaveletKind) -> (Array[Double], Array[Double])
+
+pub fn dwt2(ArrayView[Array[Double]], kind? : WaveletKind) -> (Array[Array[Double]], Array[Array[Double]], Array[Array[Double]], Array[Array[Double]])
+
+pub fn filters(WaveletKind) -> (Array[Double], Array[Double])
+
+pub fn idwt(ArrayView[Double], ArrayView[Double], kind? : WaveletKind) -> Array[Double]
+
+pub fn idwt2(ArrayView[Array[Double]], ArrayView[Array[Double]], ArrayView[Array[Double]], ArrayView[Array[Double]], kind? : WaveletKind) -> Array[Array[Double]]
+
+pub fn wavedec(ArrayView[Double], kind? : WaveletKind, level? : Int32) -> Array[Array[Double]]
+
+pub fn wavedec2(ArrayView[Array[Double]], kind? : WaveletKind, level? : Int32) -> (Array[Array[Double]], Array[(Array[Array[Double]], Array[Array[Double]], Array[Array[Double]])])
+
+pub fn wavelet_denoise(ArrayView[Double], kind? : WaveletKind, level? : Int32, mode? : ThresholdMode) -> Array[Double]
+
+pub fn waverec(ArrayView[Array[Double]], kind? : WaveletKind) -> Array[Double]
+
+pub fn waverec2(ArrayView[Array[Double]], ArrayView[(Array[Array[Double]], Array[Array[Double]], Array[Array[Double]])], kind? : WaveletKind) -> Array[Array[Double]]
+
+// Errors
+
+// Types and methods
+#derive(Eq)
+pub(all) enum CwtKind {
+  Morlet
+  Ricker
+}
+
+#derive(Eq)
+pub(all) enum ThresholdMode {
+  Soft
+  Hard
+}
+
+#derive(Eq)
+pub(all) enum WaveletKind {
+  Haar
+  Db2
+  Db4
+  Db6
+  Db8
+  Sym4
+  Coif2
+}
+
+// Type aliases
+
+// Traits

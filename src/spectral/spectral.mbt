@@ -215,3 +215,130 @@ pub fn resample_poly(
   }
   out
 }
+
+///|
+/// Cross power spectral density (Welch-averaged) between `x` and `y`.
+pub fn csd(
+  x : ArrayView[Double],
+  y : ArrayView[Double],
+  n_fft : Int32,
+  hop_length : Int32,
+  fs~ : Double = 1.0,
+) -> (Array[Double], Array[@moonnum.Complex]) {
+  if n_fft <= 0 || hop_length <= 0 || x.length() < n_fft || y.length() < n_fft {
+    return ([], [])
+  }
+  let win = @window.generate(@window.WindowKind::Hann, n_fft, periodic=true)
+  let mut w2_sum = 0.0
+  for w in win {
+    w2_sum += w * w
+  }
+  let fx = stft(x, n_fft, hop_length, win[:])
+  let fy = stft(y, n_fft, hop_length, win[:])
+  let n_frames = if fx.length() < fy.length() {
+    fx.length()
+  } else {
+    fy.length()
+  }
+  let freqs = @fft.rfftfreq(n_fft, d=1.0 / fs)
+  let bins = freqs.length()
+  let pxy = Array::make(bins, @moonnum.Complex::new(0.0, 0.0))
+  let scale = 1.0 / (fs * w2_sum * n_frames.to_double())
+  for f = 0; f < n_frames; f = f + 1 {
+    for k = 0; k < bins; k = k + 1 {
+      let c = fx[f][k].conjugate() * fy[f][k]
+      let onesided = if k > 0 && (n_fft % 2 == 1 || k < bins - 1) {
+        2.0
+      } else {
+        1.0
+      }
+      pxy[k] = @moonnum.Complex::new(
+        pxy[k].re + c.re * scale * onesided,
+        pxy[k].im + c.im * scale * onesided,
+      )
+    }
+  }
+  (freqs, pxy)
+}
+
+///|
+/// Magnitude squared coherence `|Pxy|^2 / (Pxx * Pyy)` between `x` and `y`.
+pub fn coherence(
+  x : ArrayView[Double],
+  y : ArrayView[Double],
+  n_fft : Int32,
+  hop_length : Int32,
+  fs~ : Double = 1.0,
+) -> (Array[Double], Array[Double]) {
+  let (freqs, pxx) = welch(x, n_fft, hop_length, fs~)
+  let (_, pyy) = welch(y, n_fft, hop_length, fs~)
+  let (_, pxy) = csd(x, y, n_fft, hop_length, fs~)
+  let bins = freqs.length()
+  let coh = Array::makei(bins, fn(k) {
+    let den = pxx[k] * pyy[k]
+    if den <= 1.0e-30 {
+      0.0
+    } else {
+      let mag2 = pxy[k].re * pxy[k].re + pxy[k].im * pxy[k].im
+      (mag2 / den).min(1.0)
+    }
+  })
+  (freqs, coh)
+}
+
+///|
+/// Real cepstrum `ifft(log(|fft(x)|)).real`.
+pub fn real_cepstrum(x : ArrayView[Double]) -> Array[Double] {
+  let n = x.length()
+  if n == 0 {
+    return []
+  }
+  let cx = Array::makei(n, fn(i) { @moonnum.Complex::new(x[i], 0.0) })
+  let spec = @fft.fft(cx)
+  let log_mag = spec.map(fn(c) {
+    let m = (c.re * c.re + c.im * c.im).sqrt().max(1.0e-20)
+    @moonnum.Complex::new(@math.ln(m), 0.0)
+  })
+  @fft.ifft(log_mag).map(fn(c) { c.re })
+}
+
+///|
+/// Reconstructs a time-domain signal from a magnitude spectrogram via Griffin-Lim iteration.
+pub fn griffinlim(
+  mag : ArrayView[Array[Double]],
+  n_fft : Int32,
+  hop_length : Int32,
+  win : ArrayView[Double],
+  iters~ : Int32 = 16,
+) -> Array[Double] {
+  let n_frames = mag.length()
+  if n_frames == 0 || n_fft <= 0 || hop_length <= 0 {
+    return []
+  }
+  let bins = mag[0].length()
+  let mut spec = Array::makei(n_frames, fn(f) {
+    Array::makei(bins, fn(k) { @moonnum.Complex::new(mag[f][k], 0.0) })
+  })
+  let sig_len = (n_frames - 1) * hop_length + n_fft
+  let mut y = Array::make(sig_len, 0.0)
+  for _it = 0; _it < iters; _it = _it + 1 {
+    y = istft(spec[:], n_fft, hop_length, win, length=sig_len)
+    let est = stft(y[:], n_fft, hop_length, win)
+    spec = Array::makei(n_frames, fn(f) {
+      Array::makei(bins, fn(k) {
+        let e = if f < est.length() && k < est[f].length() {
+          est[f][k]
+        } else {
+          @moonnum.Complex::new(1.0, 0.0)
+        }
+        let m = (e.re * e.re + e.im * e.im).sqrt()
+        if m <= 1.0e-12 {
+          @moonnum.Complex::new(mag[f][k], 0.0)
+        } else {
+          @moonnum.Complex::new(mag[f][k] * e.re / m, mag[f][k] * e.im / m)
+        }
+      })
+    })
+  }
+  istft(spec[:], n_fft, hop_length, win, length=sig_len)
+}

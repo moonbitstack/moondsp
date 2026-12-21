@@ -3,6 +3,7 @@ import {
   "moonbitstack/moondsp/filter",
   "moonbitstack/moondsp/spectral",
   "moonbitstack/moondsp/acoustic",
+  "moonbitstack/moondsp/wavelet",
   "moonbitstack/moonnum",
 }
 

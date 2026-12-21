@@ -1,6 +1,6 @@
 name = "moonbitstack/moondsp"
 
-version = "0.1.4"
+version = "0.1.5"
 
 readme = "README.md"
 
@@ -25,7 +25,14 @@ keywords = [
   "mfcc",
   "wavelet",
   "filter",
-  "moonbit",
+  "scipy",
+  "librosa",
+  "pywavelets",
+  "remez",
+  "savgol",
+  "lpc",
+  "vad",
+  "cqt",
 ]
 
 description = "1D/2D digital signal processing: window functions, FIR/IIR/Biquad/SOS filters, filtfilt, STFT/ISTFT, Welch PSD, polyphase resampling, Mel/MFCC and Haar DWT."
@@ -33,7 +40,7 @@ description = "1D/2D digital signal processing: window functions, FIR/IIR/Biquad
 source = "src"
 
 import {
-  "moonbitstack/moonvec@0.2.4",
+  "moonbitstack/moonvec@0.2.5",
   "moonbitstack/moonmath@0.4.2",
   "moonbitstack/moonnum@0.4.3",
 }

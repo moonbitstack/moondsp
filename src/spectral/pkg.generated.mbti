@@ -6,11 +6,21 @@ import {
 }
 
 // Values
+pub fn coherence(ArrayView[Double], ArrayView[Double], Int32, Int32, fs? : Double) -> (Array[Double], Array[Double])
+
+pub fn csd(ArrayView[Double], ArrayView[Double], Int32, Int32, fs? : Double) -> (Array[Double], Array[@moonnum.Complex])
+
+pub fn find_peaks(ArrayView[Double], height? : Double, distance? : Int32, prominence? : Double) -> (Array[Int32], PeakProps)
+
+pub fn griffinlim(ArrayView[Array[Double]], Int32, Int32, ArrayView[Double], iters? : Int32) -> Array[Double]
+
 pub fn hilbert_envelope(ArrayView[Double]) -> Array[Double]
 
 pub fn istft(ArrayView[Array[@moonnum.Complex]], Int32, Int32, ArrayView[Double], length? : Int32) -> Array[Double]
 
 pub fn periodogram(ArrayView[Double], fs? : Double) -> (Array[Double], Array[Double])
+
+pub fn real_cepstrum(ArrayView[Double]) -> Array[Double]
 
 pub fn resample_poly(ArrayView[Double], Int32, Int32) -> Array[Double]
 
@@ -21,6 +31,11 @@ pub fn welch(ArrayView[Double], Int32, Int32, fs? : Double) -> (Array[Double], A
 // Errors
 
 // Types and methods
+pub(all) struct PeakProps {
+  heights : Array[Double]
+  prominences : Array[Double]
+  widths : Array[Double]
+}
 
 // Type aliases
 

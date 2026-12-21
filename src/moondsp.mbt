@@ -82,3 +82,63 @@ pub fn mfcc(
 ) -> Array[Array[Double]] {
   @acoustic.mfcc(x, sr, n_fft, hop_length, n_mels, n_mfcc)
 }
+
+///|
+/// General Butterworth filter design as cascaded second-order sections.
+pub fn butter_sos(
+  order : Int32,
+  cutoff_norm : Double,
+  mode~ : @filter.BandMode = @filter.Lowpass,
+  high_norm~ : Double = 0.0,
+) -> Array[@filter.SosSection] {
+  @filter.butter_sos(order, cutoff_norm, mode~, high_norm~)
+}
+
+///|
+/// Finds local maxima in `x` with height, distance, prominence, and width metrics.
+pub fn find_peaks(
+  x : ArrayView[Double],
+  height~ : Double = -1.0e300,
+  distance~ : Int32 = 1,
+  prominence~ : Double = 0.0,
+) -> (Array[Int32], @spectral.PeakProps) {
+  @spectral.find_peaks(x, height~, distance~, prominence~)
+}
+
+///|
+/// Single-level 1D Discrete Wavelet Transform returning `(approx, detail)`.
+pub fn dwt(
+  x : ArrayView[Double],
+  kind~ : @wavelet.WaveletKind = @wavelet.Haar,
+) -> (Array[Double], Array[Double]) {
+  @wavelet.dwt(x, kind~)
+}
+
+///|
+/// Inverse single-level 1D Discrete Wavelet Transform.
+pub fn idwt(
+  approx : ArrayView[Double],
+  detail : ArrayView[Double],
+  kind~ : @wavelet.WaveletKind = @wavelet.Haar,
+) -> Array[Double] {
+  @wavelet.idwt(approx, detail, kind~)
+}
+
+///|
+/// Constant-Q Transform across log-spaced frequency bins.
+pub fn cqt(
+  x : ArrayView[Double],
+  sr : Double,
+  hop_length~ : Int32 = 512,
+  fmin~ : Double = 65.40639132514966,
+  n_bins~ : Int32 = 36,
+  bins_per_octave~ : Int32 = 12,
+) -> Array[Array[@moonnum.Complex]] {
+  @acoustic.cqt(x, sr, hop_length~, fmin~, n_bins~, bins_per_octave~)
+}
+
+///|
+/// Linear Predictive Coding coefficients via Levinson-Durbin recursion.
+pub fn lpc(x : ArrayView[Double], order : Int32) -> Array[Double] {
+  @acoustic.lpc(x, order)
+}

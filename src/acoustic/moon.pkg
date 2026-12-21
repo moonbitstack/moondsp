@@ -2,4 +2,7 @@ import {
   "moonbitlang/core/math",
   "moonbitstack/moondsp/window",
   "moonbitstack/moondsp/spectral",
+  "moonbitstack/moondsp/wavelet",
+  "moonbitstack/moonvec/fft",
+  "moonbitstack/moonnum",
 }

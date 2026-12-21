@@ -138,3 +138,50 @@ test "haar wavelet transforms preserve energy and round trip" {
   assert_eq(e3.length(), 0)
   assert_eq(e4.length(), 0)
 }
+
+///|
+test "slaney mel, cqt, chroma, pyin, spectral stats, vad, spectral_gate, and lpc" {
+  let slaney = @acoustic.mel_filterbank(
+    16000.0,
+    256,
+    8,
+    scale=@acoustic.Slaney,
+    norm=true,
+  )
+  assert_eq(slaney.length(), 8)
+
+  let sr = 8000.0
+  let pi2 = 2.0 * @math.PI
+  let x = Array::makei(1024, fn(i) {
+    @math.sin(pi2 * 440.0 * i.to_double() / sr)
+  })
+  let cq = @acoustic.cqt(x[:], sr, hop_length=256, n_bins=12)
+  assert_true(cq.length() > 0 && cq[0].length() == 12)
+  let ch = @acoustic.chroma_stft(x[:], sr, n_fft=512, hop_length=256)
+  assert_true(ch.length() > 0 && ch[0].length() == 12)
+  let track = @acoustic.pyin(
+    x[:],
+    sr,
+    frame_length=512,
+    hop_length=256,
+    fmin=100.0,
+    fmax=600.0,
+  )
+  assert_true(track.f0.length() > 0)
+  let cent = @acoustic.spectral_centroid(x[:], sr, n_fft=256, hop_length=128)
+  assert_true(cent.length() > 0 && cent[0] > 300.0 && cent[0] < 600.0)
+  let roll = @acoustic.spectral_rolloff(x[:], sr, n_fft=256, hop_length=128)
+  assert_true(roll.length() > 0)
+  let zcr = @acoustic.zero_crossing_rate(x[:], frame_length=256, hop_length=128)
+  assert_true(zcr.length() > 0 && zcr[0] > 0.05)
+
+  let sil = Array::make(512, 0.0)
+  let combo = sil + x
+  let segs = @acoustic.vad_segments(combo[:], threshold=0.1)
+  assert_true(segs.length() >= 1)
+  let gated = @acoustic.spectral_gate(x[:], sil[:])
+  assert_eq(gated.length(), x.length())
+  let coeffs = @acoustic.lpc(x[:], 4)
+  assert_eq(coeffs.length(), 5)
+  assert_true(near(coeffs[0], 1.0, tol=1.0e-12))
+}

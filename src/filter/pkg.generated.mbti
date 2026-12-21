@@ -4,9 +4,12 @@ package "moonbitstack/moondsp/filter"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/moondsp/window",
+  "moonbitstack/moonnum",
 }
 
 // Values
+pub fn bessel_sos(Int32, Double, mode? : BandMode) -> Array[SosSection]
+
 pub fn biquad_bandpass(Double, q? : Double) -> SosSection
 
 pub fn biquad_highpass(Double, q? : Double) -> SosSection
@@ -15,21 +18,77 @@ pub fn biquad_lowpass(Double, q? : Double) -> SosSection
 
 pub fn butter_lowpass_sos(Int32, Double) -> Array[SosSection]
 
+pub fn butter_sos(Int32, Double, mode? : BandMode, high_norm? : Double) -> Array[SosSection]
+
+pub fn cheby1_sos(Int32, Double, Double, mode? : BandMode) -> Array[SosSection]
+
+pub fn cheby2_sos(Int32, Double, Double, mode? : BandMode) -> Array[SosSection]
+
 pub fn convolve(ArrayView[Double], ArrayView[Double]) -> Array[Double]
 
 pub fn correlate(ArrayView[Double], ArrayView[Double]) -> Array[Double]
 
+pub fn ellip_sos(Int32, Double, Double, Double, mode? : BandMode) -> Array[SosSection]
+
+pub fn fftconvolve(ArrayView[Double], ArrayView[Double]) -> Array[Double]
+
 pub fn filtfilt_sos(ArrayView[SosSection], ArrayView[Double]) -> Array[Double]
+
+pub fn firwin(Int32, Double, mode? : BandMode, high_norm? : Double, win? : @window.WindowKind) -> Array[Double]
 
 pub fn firwin_lowpass(Int32, Double, win? : @window.WindowKind) -> Array[Double]
 
+pub fn group_delay(ArrayView[SosSection], wor_n? : Int32) -> (Array[Double], Array[Double])
+
 pub fn lfilter(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Array[Double]
 
+pub fn medfilt(ArrayView[Double], kernel_size? : Int32) -> Array[Double]
+
+pub fn remez(Int32, ArrayView[Double], ArrayView[Double], weight? : ArrayView[Double], iters? : Int32) -> Array[Double]
+
+pub fn savgol_filter(ArrayView[Double], Int32, Int32) -> Array[Double]
+
 pub fn sosfilt(ArrayView[SosSection], ArrayView[Double]) -> Array[Double]
+
+pub fn sosfreqz(ArrayView[SosSection], wor_n? : Int32) -> (Array[Double], Array[@moonnum.Complex])
 
 // Errors
 
 // Types and methods
+#derive(Eq)
+pub(all) enum BandMode {
+  Lowpass
+  Highpass
+  Bandpass
+  Bandstop
+}
+
+pub struct FirStream {
+  taps : Array[Double]
+  buf : Array[Double]
+  mut pos : Int32
+}
+pub fn FirStream::new(ArrayView[Double]) -> Self
+pub fn FirStream::step(Self, Double) -> Double
+
+pub struct NlmsFilter {
+  weights : Array[Double]
+  buf : Array[Double]
+  mu : Double
+  eps : Double
+}
+pub fn NlmsFilter::new(Int32, mu? : Double, eps? : Double) -> Self
+pub fn NlmsFilter::step(Self, Double, Double) -> (Double, Double)
+
+pub struct RlsFilter {
+  weights : Array[Double]
+  buf : Array[Double]
+  p : Array[Array[Double]]
+  lam : Double
+}
+pub fn RlsFilter::new(Int32, lam? : Double, delta? : Double) -> Self
+pub fn RlsFilter::step(Self, Double, Double) -> (Double, Double)
+
 #derive(Eq, @debug.Debug)
 pub(all) struct SosSection {
   b0 : Double
@@ -39,6 +98,16 @@ pub(all) struct SosSection {
   a1 : Double
   a2 : Double
 }
+
+pub struct SosStream {
+  sos : Array[SosSection]
+  z1 : Array[Double]
+  z2 : Array[Double]
+}
+pub fn SosStream::new(ArrayView[SosSection]) -> Self
+pub fn SosStream::process(Self, ArrayView[Double]) -> Array[Double]
+pub fn SosStream::reset(Self) -> Unit
+pub fn SosStream::step(Self, Double) -> Double
 
 // Type aliases
 

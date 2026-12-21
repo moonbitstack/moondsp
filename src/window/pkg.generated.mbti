@@ -2,6 +2,12 @@
 package "moonbitstack/moondsp/window"
 
 // Values
+pub fn check_cola(ArrayView[Double], Int32, tol? : Double) -> Bool
+
+pub fn check_nola(ArrayView[Double], Int32, tol? : Double) -> Bool
+
+pub fn dpss(Int32, Double, kmax? : Int32) -> Array[Array[Double]]
+
 pub fn generate(WindowKind, Int32, periodic? : Bool) -> Array[Double]
 
 // Errors
@@ -12,6 +18,9 @@ pub(all) enum WindowKind {
   Hamming
   Blackman
   BlackmanHarris
+  FlatTop
+  Bartlett
+  Gaussian(Double)
   Kaiser(Double)
   Tukey(Double)
   Custom((Int32, Int32) -> Double)

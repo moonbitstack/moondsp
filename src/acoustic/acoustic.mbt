@@ -1,4 +1,12 @@
 ///|
+/// Mel frequency scale formula.
+#derive(Eq)
+pub(all) enum MelScale {
+  Htk
+  Slaney
+}
+
+///|
 /// Convert Hertz to the logarithmic 2595 Mel scale.
 pub fn hz_to_mel(hz : Double) -> Double {
   2595.0 * @math.log10(1.0 + hz / 700.0)
@@ -11,6 +19,42 @@ pub fn mel_to_hz(mel : Double) -> Double {
 }
 
 ///|
+fn hz_to_mel_scale(hz : Double, scale : MelScale) -> Double {
+  match scale {
+    Htk => hz_to_mel(hz)
+    Slaney => {
+      let f_sp = 200.0 / 3.0
+      let min_log_hz = 1000.0
+      let min_log_mel = min_log_hz / f_sp
+      let logstep = @math.ln(6.4) / 27.0
+      if hz >= min_log_hz {
+        min_log_mel + @math.ln(hz / min_log_hz) / logstep
+      } else {
+        hz / f_sp
+      }
+    }
+  }
+}
+
+///|
+fn mel_to_hz_scale(mel : Double, scale : MelScale) -> Double {
+  match scale {
+    Htk => mel_to_hz(mel)
+    Slaney => {
+      let f_sp = 200.0 / 3.0
+      let min_log_hz = 1000.0
+      let min_log_mel = min_log_hz / f_sp
+      let logstep = @math.ln(6.4) / 27.0
+      if mel >= min_log_mel {
+        min_log_hz * @math.exp(logstep * (mel - min_log_mel))
+      } else {
+        f_sp * mel
+      }
+    }
+  }
+}
+
+///|
 /// Triangular Mel filterbank with `n_mels` rows and `n_fft / 2 + 1` columns; `fmin` and `fmax` default to 0 Hz and Nyquist.
 pub fn mel_filterbank(
   sr : Double,
@@ -18,17 +62,19 @@ pub fn mel_filterbank(
   n_mels : Int32,
   fmin~ : Double = 0.0,
   fmax~ : Double = -1.0,
+  scale~ : MelScale = Htk,
+  norm~ : Bool = false,
 ) -> Array[Array[Double]] {
   let nyq = sr * 0.5
   let hi_hz = if fmax > 0.0 { fmax } else { nyq }
-  let mel_lo = hz_to_mel(fmin)
-  let mel_hi = hz_to_mel(hi_hz)
+  let mel_lo = hz_to_mel_scale(fmin, scale)
+  let mel_hi = hz_to_mel_scale(hi_hz, scale)
   let n_bins = n_fft / 2 + 1
   let pts = Array::make(n_mels + 2, 0.0)
   for i = 0; i < n_mels + 2; i = i + 1 {
     let m = mel_lo +
       (mel_hi - mel_lo) * i.to_double() / (n_mels + 1).to_double()
-    pts[i] = mel_to_hz(m)
+    pts[i] = mel_to_hz_scale(m, scale)
   }
   let bank : Array[Array[Double]] = []
   for m = 0; m < n_mels; m = m + 1 {
@@ -36,12 +82,13 @@ pub fn mel_filterbank(
     let f_c = pts[m + 1]
     let f_r = pts[m + 2]
     let row = Array::make(n_bins, 0.0)
+    let enorm = if norm && f_r > f_l { 2.0 / (f_r - f_l) } else { 1.0 }
     for k = 0; k < n_bins; k = k + 1 {
       let fk = k.to_double() * sr / n_fft.to_double()
       if fk >= f_l && fk <= f_c && f_c > f_l {
-        row[k] = (fk - f_l) / (f_c - f_l)
+        row[k] = (fk - f_l) / (f_c - f_l) * enorm
       } else if fk > f_c && fk <= f_r && f_r > f_c {
-        row[k] = (f_r - fk) / (f_r - f_c)
+        row[k] = (f_r - fk) / (f_r - f_c) * enorm
       }
     }
     bank.push(row)
@@ -89,30 +136,15 @@ pub fn mfcc(
   n_mfcc : Int32,
 ) -> Array[Array[Double]] {
   let mel_spec = melspectrogram(x, sr, n_fft, hop_length, n_mels)
-  let scale = (2.0 / n_mels.to_double()).sqrt()
   let out : Array[Array[Double]] = []
   for frame in mel_spec {
     let log_m = frame.map(fn(v) {
       let clamped = if v > 1.0e-10 { v } else { 1.0e-10 }
       @math.ln(clamped)
     })
-    let coeffs = Array::make(n_mfcc, 0.0)
-    for c = 0; c < n_mfcc; c = c + 1 {
-      let mut sum = 0.0
-      for m = 0; m < n_mels; m = m + 1 {
-        sum = sum +
-          log_m[m] *
-          @math.cos(
-            @math.PI *
-            c.to_double() *
-            (m.to_double() + 0.5) /
-            n_mels.to_double(),
-          )
-      }
-      let norm = if c == 0 { (1.0 / n_mels.to_double()).sqrt() } else { scale }
-      coeffs[c] = norm * sum
-    }
-    out.push(coeffs)
+    let full = @fft.dct(log_m, kind=@fft.Type2, norm=@fft.Ortho)
+    let cap = if n_mfcc < full.length() { n_mfcc } else { full.length() }
+    out.push(Array::makei(cap, fn(i) { full[i] }))
   }
   out
 }
@@ -191,17 +223,7 @@ pub fn yin_pitch(
 ///|
 /// Single-level Haar discrete wavelet transform returning `(approximation, detail)`.
 pub fn dwt_haar(x : ArrayView[Double]) -> (Array[Double], Array[Double]) {
-  let half = x.length() / 2
-  let inv_s2 = 0.7071067811865475
-  let approx = Array::make(half, 0.0)
-  let detail = Array::make(half, 0.0)
-  for i = 0; i < half; i = i + 1 {
-    let a = x[2 * i]
-    let b = x[2 * i + 1]
-    approx[i] = (a + b) * inv_s2
-    detail[i] = (a - b) * inv_s2
-  }
-  (approx, detail)
+  @wavelet.dwt(x, kind=@wavelet.Haar)
 }
 
 ///|
@@ -210,18 +232,7 @@ pub fn idwt_haar(
   approx : ArrayView[Double],
   detail : ArrayView[Double],
 ) -> Array[Double] {
-  let half = if approx.length() < detail.length() {
-    approx.length()
-  } else {
-    detail.length()
-  }
-  let inv_s2 = 0.7071067811865475
-  let out = Array::make(half * 2, 0.0)
-  for i = 0; i < half; i = i + 1 {
-    out[2 * i] = (approx[i] + detail[i]) * inv_s2
-    out[2 * i + 1] = (approx[i] - detail[i]) * inv_s2
-  }
-  out
+  @wavelet.idwt(approx, detail, kind=@wavelet.Haar)
 }
 
 ///|
@@ -234,32 +245,5 @@ pub fn dwt2_haar(
   Array[Array[Double]],
   Array[Array[Double]],
 ) {
-  let rows = mat.length()
-  if rows < 2 {
-    return ([], [], [], [])
-  }
-  let cols = mat[0].length()
-  let half_c = cols / 2
-  let half_r = rows / 2
-  let row_a : Array[Array[Double]] = []
-  let row_d : Array[Array[Double]] = []
-  for r = 0; r < rows; r = r + 1 {
-    let (a, d) = dwt_haar(mat[r][:])
-    row_a.push(a)
-    row_d.push(d)
-  }
-  let ll = Array::makei(half_r, fn(_) { Array::make(half_c, 0.0) })
-  let lh = Array::makei(half_r, fn(_) { Array::make(half_c, 0.0) })
-  let hl = Array::makei(half_r, fn(_) { Array::make(half_c, 0.0) })
-  let hh = Array::makei(half_r, fn(_) { Array::make(half_c, 0.0) })
-  let inv_s2 = 0.7071067811865475
-  for c = 0; c < half_c; c = c + 1 {
-    for r = 0; r < half_r; r = r + 1 {
-      ll[r][c] = (row_a[2 * r][c] + row_a[2 * r + 1][c]) * inv_s2
-      lh[r][c] = (row_a[2 * r][c] - row_a[2 * r + 1][c]) * inv_s2
-      hl[r][c] = (row_d[2 * r][c] + row_d[2 * r + 1][c]) * inv_s2
-      hh[r][c] = (row_d[2 * r][c] - row_d[2 * r + 1][c]) * inv_s2
-    }
-  }
-  (ll, lh, hl, hh)
+  @wavelet.dwt2(mat, kind=@wavelet.Haar)
 }

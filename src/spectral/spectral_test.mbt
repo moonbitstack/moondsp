@@ -86,3 +86,37 @@ test "hilbert envelope and polyphase resampling" {
   assert_eq(@spectral.resample_poly(Array::make(4, 1.0)[:], 0, 1).length(), 0)
   assert_eq(@spectral.resample_poly(Array::make(4, 1.0)[:], 1, 0).length(), 0)
 }
+
+///|
+test "csd, coherence, real_cepstrum, griffinlim, and find_peaks" {
+  let pi2 = 2.0 * @math.PI
+  let x = Array::makei(64, fn(i) { @math.sin(pi2 * 0.125 * i.to_double()) })
+  let (_, pxy) = @spectral.csd(x[:], x[:], 16, 8)
+  assert_eq(pxy.length(), 9)
+  let (_, coh) = @spectral.coherence(x[:], x[:], 16, 8)
+  assert_eq(coh.length(), 9)
+  assert_true(near(coh[2], 1.0, tol=1.0e-6))
+
+  let cep = @spectral.real_cepstrum(x[:])
+  assert_eq(cep.length(), 64)
+
+  let win = @window.generate(@window.WindowKind::Hann, 16, periodic=true)
+  let frames = @spectral.stft(x[:], 16, 8, win[:])
+  let mag = frames.map(fn(f) {
+    f.map(fn(c) { (c.re * c.re + c.im * c.im).sqrt() })
+  })
+  let rec = @spectral.griffinlim(mag[:], 16, 8, win[:], iters=6)
+  assert_eq(rec.length(), 64)
+
+  let wave = [0.0, 1.0, 3.0, 1.0, 0.0, 0.5, 2.0, 0.5, 0.0]
+  let (idx, props) = @spectral.find_peaks(
+    wave[:],
+    height=1.5,
+    distance=2,
+    prominence=1.0,
+  )
+  assert_eq(idx, [2, 6])
+  assert_true(near(props.heights[0], 3.0))
+  assert_true(props.prominences[0] >= 2.0)
+  assert_true(props.widths[0] > 0.0)
+}

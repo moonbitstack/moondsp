@@ -22,7 +22,8 @@ PACKAGES = [
     ("window", "Spectral windows", "Hann, Hamming, Blackman, Blackman-Harris, Kaiser, Tukey and custom sample windows."),
     ("filter", "FIR, IIR and biquad filters", "Windowed-sinc FIR design, Butterworth SOS cascades, biquad sections, convolution, correlation and zero-phase filtering."),
     ("spectral", "Time-frequency analysis", "STFT and ISTFT, periodogram and Welch spectral density, Hilbert envelope and polyphase resampling."),
-    ("acoustic", "Acoustic features and wavelets", "Mel and MFCC features, delta coefficients, YIN pitch estimation and 1D/2D Haar wavelet transforms."),
+    ("acoustic", "Acoustic features", "Mel and MFCC features, delta coefficients, CQT, chromagram, pYIN pitch estimation, VAD, spectral gating and LPC."),
+    ("wavelet", "Wavelet transforms", "Discrete and continuous wavelet transforms (Haar, Db2/4/6/8, Sym4, Coif2), 1D/2D multi-level decomposition, denoising and Morlet/Ricker CWT."),
     ("laws", "Machine-checked laws", "Proof obligations for frame counts, bin counts, hop bounds, resampling lengths and Haar splitting."),
 ]
 ORDER = [name for name, _, _ in PACKAGES]
