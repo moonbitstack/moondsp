@@ -91,7 +91,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn butter_lowpass_sos(Int32, Double) -&gt; Array[@filter.SosSection]</pre>
-          <p class="decl-doc decl-doc-empty">No additional notes.</p>
+          <p class="decl-doc">Butterworth low-pass filter of <code>order</code> as cascaded second-order sections.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-butter_sos">
@@ -102,7 +102,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn butter_sos(Int32, Double, mode? : @filter.BandMode, high_norm? : Double) -&gt; Array[@filter.SosSection]</pre>
-          <p class="decl-doc decl-doc-empty">No additional notes.</p>
+          <p class="decl-doc">General Butterworth filter design as cascaded SOS sections.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-cqt">
@@ -113,7 +113,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn cqt(ArrayView[Double], Double, hop_length? : Int32, fmin? : Double, n_bins? : Int32, bins_per_octave? : Int32) -&gt; Array[Array[@moonnum.Complex]]</pre>
-          <p class="decl-doc decl-doc-empty">No additional notes.</p>
+          <p class="decl-doc">Constant-Q Transform (direct complex DFT kernel bank across log-spaced bins).</p>
           </div>
         </article>
         <article class="decl" id="decl-root-dwt">
@@ -124,7 +124,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn dwt(ArrayView[Double], kind? : @wavelet.WaveletKind) -&gt; (Array[Double], Array[Double])</pre>
-          <p class="decl-doc decl-doc-empty">No additional notes.</p>
+          <p class="decl-doc">Periodized single-level 1D Discrete Wavelet Transform (exact energy-preserving).</p>
           </div>
         </article>
         <article class="decl" id="decl-root-filtfilt_sos">
@@ -135,7 +135,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn filtfilt_sos(ArrayView[@filter.SosSection], ArrayView[Double]) -&gt; Array[Double]</pre>
-          <p class="decl-doc decl-doc-empty">No additional notes.</p>
+          <p class="decl-doc">Zero-phase forward-backward filtering through cascaded second-order sections using odd-reflection padding (matching <code>scipy.signal.sosfiltfilt</code>).</p>
           </div>
         </article>
         <article class="decl" id="decl-root-find_peaks">
@@ -146,7 +146,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn find_peaks(ArrayView[Double], height? : Double, distance? : Int32, prominence? : Double) -&gt; (Array[Int32], @spectral.PeakProps)</pre>
-          <p class="decl-doc decl-doc-empty">No additional notes.</p>
+          <p class="decl-doc">Finds local maxima in <code>x</code> filtered by optional <code>height</code>, <code>distance</code>, and <code>prominence</code>. Returns <code>(indices, props)</code> matching <code>scipy.signal.find_peaks</code> semantics.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-hamming">
@@ -157,7 +157,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn hamming(Int32, periodic? : Bool) -&gt; Array[Double]</pre>
-          <p class="decl-doc decl-doc-empty">No additional notes.</p>
+          <p class="decl-doc">Symmetric or periodic Hamming window of <code>n</code> samples.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-hann">
@@ -168,7 +168,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn hann(Int32, periodic? : Bool) -&gt; Array[Double]</pre>
-          <p class="decl-doc decl-doc-empty">No additional notes.</p>
+          <p class="decl-doc">Symmetric (<code>periodic=false</code>) or DFT-even (<code>periodic=true</code>) Hann window of <code>n</code> samples.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-idwt">
@@ -179,7 +179,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn idwt(ArrayView[Double], ArrayView[Double], kind? : @wavelet.WaveletKind) -&gt; Array[Double]</pre>
-          <p class="decl-doc decl-doc-empty">No additional notes.</p>
+          <p class="decl-doc">Exact inverse of periodized single-level 1D DWT.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-istft">
@@ -190,7 +190,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn istft(ArrayView[Array[@moonnum.Complex]], Int32, Int32, ArrayView[Double], length? : Int32) -&gt; Array[Double]</pre>
-          <p class="decl-doc decl-doc-empty">No additional notes.</p>
+          <p class="decl-doc">Inverse STFT with overlap-add normalisation; non-negative <code>length</code> trims the result.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-kaiser">
@@ -201,7 +201,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn kaiser(Int32, Double, periodic? : Bool) -&gt; Array[Double]</pre>
-          <p class="decl-doc decl-doc-empty">No additional notes.</p>
+          <p class="decl-doc">Symmetric or periodic Kaiser window of <code>n</code> samples with shape parameter <code>beta</code>.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-lpc">
@@ -212,7 +212,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn lpc(ArrayView[Double], Int32) -&gt; Array[Double]</pre>
-          <p class="decl-doc decl-doc-empty">No additional notes.</p>
+          <p class="decl-doc">Linear Predictive Coding coefficients <code>[1.0, a_1, ..., a_order]</code> via Levinson-Durbin recursion over the biased autocorrelation sequence.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-mfcc">
@@ -223,7 +223,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn mfcc(ArrayView[Double], Double, Int32, Int32, Int32, Int32) -&gt; Array[Array[Double]]</pre>
-          <p class="decl-doc decl-doc-empty">No additional notes.</p>
+          <p class="decl-doc">Mel-frequency cepstral coefficients of <code>x</code> with <code>n_mels</code> bands and <code>n_mfcc</code> output coefficients.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-sosfilt">
@@ -234,7 +234,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn sosfilt(ArrayView[@filter.SosSection], ArrayView[Double]) -&gt; Array[Double]</pre>
-          <p class="decl-doc decl-doc-empty">No additional notes.</p>
+          <p class="decl-doc">Filter <code>x</code> through cascaded second-order sections in transposed direct form II.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-stft">
@@ -245,7 +245,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn stft(ArrayView[Double], Int32, Int32, ArrayView[Double]) -&gt; Array[Array[@moonnum.Complex]]</pre>
-          <p class="decl-doc decl-doc-empty">No additional notes.</p>
+          <p class="decl-doc">Short-time Fourier transform of <code>x</code>: frames of length <code>n_fft</code>, hop <code>hop_length</code>, multiplied by <code>win</code> and transformed with a one-sided real FFT.</p>
           </div>
         </article>
       </div>

@@ -146,6 +146,11 @@ def collect_packages() -> list[dict]:
         mbti = found[key]
         entries = parse_mbti(mbti)
         docs = collect_docs(mbti.parent)
+        if key == "":
+            for other in ORDER:
+                if other != "":
+                    for k, v in collect_docs(found[other].parent).items():
+                        docs.setdefault(k, v)
         pkg_name = module if key == "" else f"{module}/{key}"
         slug = "pkg-root" if key == "" else f"pkg-{key}"
         title, blurb = DESCRIPTIONS[key]
