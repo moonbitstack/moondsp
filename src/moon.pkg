@@ -1,10 +1,10 @@
 import {
+  "moonbitstack/moondsp/spec",
   "moonbitstack/moondsp/window",
   "moonbitstack/moondsp/filter",
   "moonbitstack/moondsp/spectral",
   "moonbitstack/moondsp/acoustic",
   "moonbitstack/moondsp/wavelet",
-  "moonbitstack/moonnum",
 }
 
 import {

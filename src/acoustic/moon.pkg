@@ -1,6 +1,8 @@
 import {
   "moonbitlang/core/math",
+  "moonbitstack/moondsp/spec",
   "moonbitstack/moondsp/window",
+  "moonbitstack/moondsp/filter",
   "moonbitstack/moondsp/spectral",
   "moonbitstack/moondsp/wavelet",
   "moonbitstack/moonvec/fft",

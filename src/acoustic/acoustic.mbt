@@ -221,6 +221,154 @@ pub fn yin_pitch(
 }
 
 ///|
+/// Linear triangular filterbank with `n_filters` rows and `n_fft / 2 + 1` columns.
+pub fn linear_filterbank(
+  sr : Double,
+  n_fft : Int32,
+  n_filters : Int32,
+  fmin~ : Double = 0.0,
+  fmax~ : Double = -1.0,
+) -> Array[Array[Double]] {
+  let nyq = sr * 0.5
+  let hi_hz = if fmax > 0.0 { fmax } else { nyq }
+  let n_bins = n_fft / 2 + 1
+  if n_filters <= 0 || n_bins <= 0 {
+    return []
+  }
+  let pts = Array::makei(n_filters + 2, fn(i) {
+    fmin + (hi_hz - fmin) * i.to_double() / (n_filters + 1).to_double()
+  })
+  let bank : Array[Array[Double]] = []
+  for m = 0; m < n_filters; m = m + 1 {
+    let f_l = pts[m]
+    let f_c = pts[m + 1]
+    let f_r = pts[m + 2]
+    let row = Array::make(n_bins, 0.0)
+    for k = 0; k < n_bins; k = k + 1 {
+      let fk = k.to_double() * sr / n_fft.to_double()
+      if fk >= f_l && fk <= f_c && f_c > f_l {
+        row[k] = (fk - f_l) / (f_c - f_l)
+      } else if fk > f_c && fk <= f_r && f_r > f_c {
+        row[k] = (f_r - fk) / (f_r - f_c)
+      }
+    }
+    bank.push(row)
+  }
+  bank
+}
+
+///|
+/// Linear-frequency cepstral coefficients (LFCC) using linearly spaced triangular filters
+/// followed by log compression and orthonormal Type-II DCT (matching `torchaudio.transforms.LFCC`).
+pub fn lfcc(
+  x : ArrayView[Double],
+  sr : Double,
+  n_fft : Int32,
+  hop_length : Int32,
+  n_filters : Int32,
+  n_lfcc : Int32,
+  fmin~ : Double = 0.0,
+  fmax~ : Double = -1.0,
+) -> Array[Array[Double]] {
+  let win = @window.generate(@window.WindowKind::Hann, n_fft, periodic=true)
+  let frames = @spectral.stft(x, n_fft, hop_length, win[:])
+  let bank = linear_filterbank(sr, n_fft, n_filters, fmin~, fmax~)
+  let out : Array[Array[Double]] = []
+  for frame in frames {
+    let log_lin = Array::make(n_filters, 0.0)
+    for m = 0; m < n_filters; m = m + 1 {
+      let mut acc = 0.0
+      let row = bank[m]
+      for k = 0; k < row.length() && k < frame.length(); k = k + 1 {
+        let c = frame[k]
+        acc += row[k] * (c.re * c.re + c.im * c.im)
+      }
+      log_lin[m] = @math.ln(acc.max(1.0e-10))
+    }
+    let full = @fft.dct(log_lin, kind=@fft.Type2, norm=@fft.Ortho)
+    let cap = if n_lfcc < full.length() { n_lfcc } else { full.length() }
+    out.push(Array::makei(cap, fn(i) { full[i] }))
+  }
+  out
+}
+
+///|
+/// Auditory ERB-spaced 4th-order Gammatone magnitude filterbank (`n_bands` x `n_fft/2 + 1`).
+pub fn gammatone_filterbank(
+  sr : Double,
+  n_fft : Int32,
+  n_bands : Int32,
+  fmin~ : Double = 50.0,
+  fmax~ : Double = -1.0,
+) -> Array[Array[Double]] {
+  let nyq = sr * 0.5
+  let hi = if fmax > 0.0 { fmax } else { nyq }
+  let n_bins = n_fft / 2 + 1
+  if n_bands <= 0 || n_bins <= 0 {
+    return []
+  }
+  // Glasberg & Moore ERB-rate scale: E(f) = 21.4 * log10(1 + 0.00437 * f)
+  let erb_lo = 21.4 * @math.log10(1.0 + 0.00437 * fmin.max(1.0))
+  let erb_hi = 21.4 * @math.log10(1.0 + 0.00437 * hi.max(fmin + 1.0))
+  let bank : Array[Array[Double]] = []
+  for b = 0; b < n_bands; b = b + 1 {
+    let e = if n_bands == 1 {
+      0.5 * (erb_lo + erb_hi)
+    } else {
+      erb_lo + (erb_hi - erb_lo) * b.to_double() / (n_bands - 1).to_double()
+    }
+    let fc = (@math.pow(10.0, e / 21.4) - 1.0) / 0.00437
+    let bw = 1.019 * 24.7 * (0.00437 * fc + 1.0)
+    let row = Array::make(n_bins, 0.0)
+    for k = 0; k < n_bins; k = k + 1 {
+      let fk = k.to_double() * sr / n_fft.to_double()
+      let u = (fk - fc) / bw.max(1.0)
+      row[k] = @math.pow(1.0 + u * u, -2.0)
+    }
+    bank.push(row)
+  }
+  bank
+}
+
+///|
+/// Cepstral Mean and Variance Normalization (CMVN) across time frames.
+pub fn cmvn(
+  feats : ArrayView[Array[Double]],
+  variance~ : Bool = true,
+  eps~ : Double = 1.0e-8,
+) -> Array[Array[Double]] {
+  let t_len = feats.length()
+  if t_len == 0 {
+    return []
+  }
+  let dim = feats[0].length()
+  let mean = Array::make(dim, 0.0)
+  for t = 0; t < t_len; t = t + 1 {
+    for d = 0; d < dim; d = d + 1 {
+      mean[d] += feats[t][d]
+    }
+  }
+  let inv_t = 1.0 / t_len.to_double()
+  for d = 0; d < dim; d = d + 1 {
+    mean[d] *= inv_t
+  }
+  let std = Array::make(dim, 1.0)
+  if variance {
+    for d = 0; d < dim; d = d + 1 {
+      let mut s2 = 0.0
+      for t = 0; t < t_len; t = t + 1 {
+        let diff = feats[t][d] - mean[d]
+        s2 += diff * diff
+      }
+      std[d] = (s2 * inv_t + eps).sqrt()
+    }
+  }
+  Array::makei(t_len, fn(t) {
+    Array::makei(dim, fn(d) { (feats[t][d] - mean[d]) / std[d] })
+  })
+}
+
+///|
 /// Single-level Haar discrete wavelet transform returning `(approximation, detail)`.
 pub fn dwt_haar(x : ArrayView[Double]) -> (Array[Double], Array[Double]) {
   @wavelet.dwt(x, kind=@wavelet.Haar)

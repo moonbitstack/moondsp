@@ -1,6 +1,6 @@
 name = "moonbitstack/moondsp"
 
-version = "0.1.7"
+version = "0.2.0"
 
 readme = "README.md"
 
@@ -40,7 +40,9 @@ description = "1D/2D digital signal processing: window functions, FIR/IIR/Biquad
 source = "src"
 
 import {
-  "moonbitstack/moonvec@0.2.7",
-  "moonbitstack/moonmath@0.5.1",
-  "moonbitstack/moonnum@0.6.1",
+  "moonbitstack/moonvec@0.3.0",
+  "moonbitstack/moonmath@0.6.0",
+  "moonbitstack/moonnum@0.7.0",
+  "moonbitstack/moonknob@0.5.0",
+  "moonbitstack/moonward@0.5.0",
 }

@@ -175,3 +175,115 @@ test "iir families, firwin/remez, sosfreqz, group_delay, fftconvolve, medfilt, s
   assert_true(err_n < 0.1)
   assert_true(err_r < 0.05)
 }
+
+///|
+test "Audio EQ biquads, Jury stability, kaiserord, firls, true Remez, and StreamProcessor" {
+  // All Audio EQ Cookbook biquads are strictly stable inside the Jury triangle.
+  let bq_all = [
+    @filter.biquad_lowpass(0.25),
+    @filter.biquad_highpass(0.25),
+    @filter.biquad_bandpass(0.25, q=2.0),
+    @filter.biquad_notch(0.25, q=4.0),
+    @filter.biquad_peaking(0.25, 6.0, q=2.0),
+    @filter.biquad_lowshelf(0.2, 4.0),
+    @filter.biquad_highshelf(0.6, -3.0),
+    @filter.biquad_allpass(0.3, q=1.5),
+  ]
+  assert_true(@filter.verify_sos_stable(bq_all[:]))
+
+  // Notch strongly attenuates at its center frequency.
+  let notch = [@filter.biquad_notch(0.5, q=5.0)]
+  let (_, nh) = @filter.sosfreqz(notch[:], wor_n=128)
+  let mid_mag = (nh[64].re * nh[64].re + nh[64].im * nh[64].im).sqrt()
+  assert_true(mid_mag < 0.05)
+
+  // All-pass preserves unit magnitude across frequencies.
+  let ap = [@filter.biquad_allpass(0.3, q=1.2)]
+  let (_, ah) = @filter.sosfreqz(ap[:], wor_n=64)
+  for c in ah {
+    let m = (c.re * c.re + c.im * c.im).sqrt()
+    assert_true(near(m, 1.0, tol=1.0e-9))
+  }
+
+  // Unstable SOS section is caught by Jury stability test and check_sos_stable.
+  let unstable : Array[@filter.SosSection] = [
+    { b0: 1.0, b1: 0.0, b2: 0.0, a0: 1.0, a1: -2.5, a2: 1.2, },
+  ]
+  assert_true(!@filter.verify_sos_stable(unstable[:]))
+  let mut caught_unstable = false
+  @filter.check_sos_stable(unstable[:]) catch {
+    _ => caught_unstable = true
+  }
+  assert_true(caught_unstable)
+
+  // Checked Butterworth rejects invalid band.
+  let mut caught_band = false
+  try {
+    let _ = @filter.butter_sos_checked(
+      4,
+      0.6,
+      mode=@filter.Bandpass,
+      high_norm=0.4,
+    )
+  } catch {
+    _ => caught_band = true
+  }
+  assert_true(caught_band)
+
+  // Multi-order IIR stability (orders 1..12).
+  for ord in [1, 2, 4, 6, 8, 12] {
+    assert_true(@filter.verify_sos_stable(@filter.butter_sos(ord, 0.3)[:]))
+    assert_true(@filter.verify_sos_stable(@filter.cheby1_sos(ord, 1.0, 0.3)[:]))
+    assert_true(
+      @filter.verify_sos_stable(@filter.cheby2_sos(ord, 40.0, 0.4)[:]),
+    )
+  }
+
+  // phase_delay returns finite values.
+  let (_, pd) = @filter.phase_delay(@filter.butter_sos(2, 0.25)[:], wor_n=64)
+  assert_eq(pd.length(), 64)
+  assert_true(pd[1] > 0.0)
+
+  // kaiserord and firls.
+  let (ktaps, kbeta) = @filter.kaiserord(60.0, 0.1)
+  assert_true(ktaps > 10 && kbeta > 5.0)
+  let ls = @filter.firls(21, [0.0, 0.25, 0.4, 1.0][:], [1.0, 0.0][:])
+  assert_eq(ls.length(), 21)
+  assert_true(near(ls[0], ls[20], tol=1.0e-12))
+
+  // True Parks-McClellan Remez produces symmetric taps with low passband/stopband error.
+  let rm = @filter.remez(25, [0.0, 0.25, 0.4, 1.0][:], [1.0, 0.0][:])
+  assert_eq(rm.length(), 25)
+  for i = 0; i < 12; i = i + 1 {
+    assert_true(near(rm[i], rm[24 - i], tol=1.0e-10))
+  }
+  let mut dc = 0.0
+  for v in rm {
+    dc += v
+  }
+  assert_true((dc - 1.0).abs() < 0.05)
+  let mut nyq = 0.0
+  for i = 0; i < rm.length(); i = i + 1 {
+    nyq += if i % 2 == 0 { rm[i] } else { -rm[i] }
+  }
+  assert_true(nyq.abs() < 0.05)
+
+  // Random chunk sizes through SosStream match single-shot sosfilt exactly.
+  let sos = @filter.butter_sos(4, 0.25)
+  let sig = Array::makei(64, fn(i) { @math.sin(0.2 * i.to_double()) })
+  let batch = @filter.sosfilt(sos[:], sig[:])
+  let st = @filter.SosStream::new(sos[:])
+  let chunked : Array[Double] = []
+  let cuts = [0, 7, 19, 20, 41, 64]
+  for c = 0; c < cuts.length() - 1; c = c + 1 {
+    let _ = @spec.StreamProcessor::process_into(
+      st,
+      sig[cuts[c]:cuts[c + 1]],
+      chunked,
+    )
+  }
+  assert_eq(chunked.length(), batch.length())
+  for i = 0; i < 64; i = i + 1 {
+    assert_true(near(chunked[i], batch[i], tol=1.0e-12))
+  }
+}

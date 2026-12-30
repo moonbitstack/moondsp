@@ -6,11 +6,27 @@ pub fn law_haar_even_len(Int32) -> Bool
 
 pub fn law_hop_positive(Int32, Int32) -> Bool
 
+pub fn law_lufs_block_count(Int32, Int32, Int32) -> Bool
+
+pub fn law_phase_unwrap_step(Int32) -> Bool
+
+pub fn law_remez_extremal_count(Int32) -> Bool
+
 pub fn law_resample_ratio_pos(Int32, Int32, Int32) -> Bool
+
+pub fn law_resample_stream_bound(Int32, Int32, Int32) -> Bool
 
 pub fn law_rfft_bin_count(Int32) -> Bool
 
+pub fn law_sos_jury_stable(Int32, Int32) -> Bool
+
+pub fn law_stft_cover_len(Int32, Int32, Int32) -> Bool
+
 pub fn law_stft_frame_count(Int32, Int32, Int32) -> Bool
+
+pub fn law_swt_len_invariant(Int32, Int32, Int32, Int32) -> Bool
+
+pub fn law_wp_node_count(Int32) -> Bool
 
 // Errors
 

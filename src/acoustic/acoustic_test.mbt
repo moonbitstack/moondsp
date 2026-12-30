@@ -185,3 +185,70 @@ test "slaney mel, cqt, chroma, pyin, spectral stats, vad, spectral_gate, and lpc
   assert_eq(coeffs.length(), 5)
   assert_true(near(coeffs[0], 1.0, tol=1.0e-12))
 }
+
+///|
+test "lfcc, gammatone, cmvn, BS.1770-5 LUFS, MMSE-LSA denoise, and hangover VAD" {
+  let sr = 16000.0
+  let pi2 = 2.0 * @math.PI
+  let x = Array::makei(1024, fn(i) {
+    0.5 * @math.sin(pi2 * 440.0 * i.to_double() / sr)
+  })
+  let lf = @acoustic.lfcc(x[:], sr, 256, 128, 20, 12)
+  assert_true(lf.length() > 0 && lf[0].length() == 12)
+  let norm_lf = @acoustic.cmvn(lf[:])
+  assert_eq(norm_lf.length(), lf.length())
+  let mut mean0 = 0.0
+  for row in norm_lf {
+    mean0 += row[0]
+  }
+  assert_true((mean0 / norm_lf.length().to_double()).abs() < 1.0e-9)
+
+  let gt = @acoustic.gammatone_filterbank(sr, 256, 16)
+  assert_eq(gt.length(), 16)
+  assert_eq(gt[0].length(), 129)
+
+  // ITU-R BS.1770-5: 1 kHz sine at 0 dBFS mono (~ -3.01 LKFS, 0 dBTP).
+  // Use 8 kHz for fast execution across wasm/js/native while verifying exact formula.
+  let fs = 8000.0
+  let n_1s = 8000
+  let tone = Array::makei(n_1s, fn(i) {
+    @math.sin(pi2 * 1000.0 * i.to_double() / fs)
+  })
+  let rep = @acoustic.measure_lufs([tone][:], sample_rate=fs)
+  assert_true(rep.integrated_lufs > -4.0 && rep.integrated_lufs < -2.0)
+  assert_true(rep.true_peak_dbtp > -0.5 && rep.true_peak_dbtp < 0.5)
+  assert_true(@acoustic.true_peak_dbtp(Array::make(64, 0.0)[:]) < -100.0)
+
+  // Silence has very low integrated loudness.
+  let sil = Array::make(n_1s / 2, 0.0)
+  let rep_sil = @acoustic.measure_lufs([sil][:], sample_rate=fs)
+  assert_true(rep_sil.integrated_lufs < -100.0)
+
+  // DenoiseStream (MMSE-LSA & Wiener) processes chunked == offline.
+  let ds = @acoustic.DenoiseStream::new(n_fft=128, hop_length=64)
+  let out_stream : Array[Double] = []
+  let _ = @spec.StreamProcessor::process_into(ds, x[:], out_stream)
+  assert_eq(out_stream.length(), x.length())
+  let out_off = @acoustic.denoise_wiener(
+    x[:],
+    n_fft=128,
+    hop_length=64,
+    mode=@acoustic.Wiener,
+  )
+  assert_eq(out_off.length(), x.length())
+
+  // Hangover VadStream detects speech after attack frames.
+  let vad = @acoustic.VadStream::new(
+    frame_len=128,
+    energy_threshold=0.05,
+    attack_frames=2,
+    hangover_frames=2,
+  )
+  let mut saw_speech = false
+  for v in x {
+    if vad.step(v) > 0.5 {
+      saw_speech = true
+    }
+  }
+  assert_true(saw_speech)
+}

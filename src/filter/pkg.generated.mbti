@@ -3,6 +3,7 @@ package "moonbitstack/moondsp/filter"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moondsp/spec",
   "moonbitstack/moondsp/window",
   "moonbitstack/moonnum",
 }
@@ -10,19 +11,35 @@ import {
 // Values
 pub fn bessel_sos(Int32, Double, mode? : BandMode) -> Array[SosSection]
 
+pub fn biquad_allpass(Double, q? : Double) -> SosSection
+
 pub fn biquad_bandpass(Double, q? : Double) -> SosSection
 
 pub fn biquad_highpass(Double, q? : Double) -> SosSection
 
+pub fn biquad_highshelf(Double, Double, q? : Double) -> SosSection
+
 pub fn biquad_lowpass(Double, q? : Double) -> SosSection
+
+pub fn biquad_lowshelf(Double, Double, q? : Double) -> SosSection
+
+pub fn biquad_notch(Double, q? : Double) -> SosSection
+
+pub fn biquad_peaking(Double, Double, q? : Double) -> SosSection
 
 pub fn butter_lowpass_sos(Int32, Double) -> Array[SosSection]
 
 pub fn butter_sos(Int32, Double, mode? : BandMode, high_norm? : Double) -> Array[SosSection]
 
+#callsite(autofill(loc))
+pub fn butter_sos_checked(Int32, Double, mode? : BandMode, high_norm? : Double, loc~ : SourceLoc) -> Array[SosSection] raise @spec.Refused
+
 pub fn cheby1_sos(Int32, Double, Double, mode? : BandMode) -> Array[SosSection]
 
 pub fn cheby2_sos(Int32, Double, Double, mode? : BandMode) -> Array[SosSection]
+
+#callsite(autofill(loc))
+pub fn check_sos_stable(ArrayView[SosSection], loc~ : SourceLoc) -> Unit raise @spec.Refused
 
 pub fn convolve(ArrayView[Double], ArrayView[Double]) -> Array[Double]
 
@@ -34,15 +51,21 @@ pub fn fftconvolve(ArrayView[Double], ArrayView[Double]) -> Array[Double]
 
 pub fn filtfilt_sos(ArrayView[SosSection], ArrayView[Double]) -> Array[Double]
 
+pub fn firls(Int32, ArrayView[Double], ArrayView[Double], weight? : ArrayView[Double]) -> Array[Double]
+
 pub fn firwin(Int32, Double, mode? : BandMode, high_norm? : Double, win? : @window.WindowKind) -> Array[Double]
 
 pub fn firwin_lowpass(Int32, Double, win? : @window.WindowKind) -> Array[Double]
 
 pub fn group_delay(ArrayView[SosSection], wor_n? : Int32) -> (Array[Double], Array[Double])
 
+pub fn kaiserord(Double, Double) -> (Int32, Double)
+
 pub fn lfilter(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Array[Double]
 
 pub fn medfilt(ArrayView[Double], kernel_size? : Int32) -> Array[Double]
+
+pub fn phase_delay(ArrayView[SosSection], wor_n? : Int32) -> (Array[Double], Array[Double])
 
 pub fn remez(Int32, ArrayView[Double], ArrayView[Double], weight? : ArrayView[Double], iters? : Int32) -> Array[Double]
 
@@ -51,6 +74,8 @@ pub fn savgol_filter(ArrayView[Double], Int32, Int32) -> Array[Double]
 pub fn sosfilt(ArrayView[SosSection], ArrayView[Double]) -> Array[Double]
 
 pub fn sosfreqz(ArrayView[SosSection], wor_n? : Int32) -> (Array[Double], Array[@moonnum.Complex])
+
+pub fn verify_sos_stable(ArrayView[SosSection]) -> Bool
 
 // Errors
 
@@ -68,8 +93,12 @@ pub struct FirStream {
   buf : Array[Double]
   mut pos : Int32
 }
+pub fn FirStream::latency_samples(Self) -> Int32
 pub fn FirStream::new(ArrayView[Double]) -> Self
+pub fn FirStream::process_into(Self, ArrayView[Double], Array[Double]) -> Int32
+pub fn FirStream::reset(Self) -> Unit
 pub fn FirStream::step(Self, Double) -> Double
+pub impl @spec.StreamProcessor for FirStream
 
 pub struct NlmsFilter {
   weights : Array[Double]
@@ -104,10 +133,13 @@ pub struct SosStream {
   z1 : Array[Double]
   z2 : Array[Double]
 }
+pub fn SosStream::latency_samples(Self) -> Int32
 pub fn SosStream::new(ArrayView[SosSection]) -> Self
 pub fn SosStream::process(Self, ArrayView[Double]) -> Array[Double]
+pub fn SosStream::process_into(Self, ArrayView[Double], Array[Double]) -> Int32
 pub fn SosStream::reset(Self) -> Unit
 pub fn SosStream::step(Self, Double) -> Double
+pub impl @spec.StreamProcessor for SosStream
 
 // Type aliases
 

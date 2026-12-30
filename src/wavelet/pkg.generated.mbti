@@ -18,6 +18,12 @@ pub fn idwt(ArrayView[Double], ArrayView[Double], kind? : WaveletKind) -> Array[
 
 pub fn idwt2(ArrayView[Array[Double]], ArrayView[Array[Double]], ArrayView[Array[Double]], ArrayView[Array[Double]], kind? : WaveletKind) -> Array[Array[Double]]
 
+pub fn iswt(ArrayView[(Array[Double], Array[Double])], kind? : WaveletKind) -> Array[Double]
+
+pub fn swt(ArrayView[Double], kind? : WaveletKind, level? : Int32) -> Array[(Array[Double], Array[Double])]
+
+pub fn swt_denoise(ArrayView[Double], kind? : WaveletKind, level? : Int32, mode? : ThresholdMode) -> Array[Double]
+
 pub fn wavedec(ArrayView[Double], kind? : WaveletKind, level? : Int32) -> Array[Array[Double]]
 
 pub fn wavedec2(ArrayView[Array[Double]], kind? : WaveletKind, level? : Int32) -> (Array[Array[Double]], Array[(Array[Array[Double]], Array[Array[Double]], Array[Array[Double]])])
@@ -53,6 +59,17 @@ pub(all) enum WaveletKind {
   Sym4
   Coif2
 }
+
+pub struct WaveletPacket {
+  kind : WaveletKind
+  max_level : Int32
+  levels : Array[Array[Array[Double]]]
+}
+pub fn WaveletPacket::band_energies(Self, Int32) -> Array[Double]
+pub fn WaveletPacket::best_basis_entropy(Self) -> Double
+pub fn WaveletPacket::decompose(ArrayView[Double], kind? : WaveletKind, max_level? : Int32) -> Self
+pub fn WaveletPacket::node(Self, Int32, Int32) -> Array[Double]
+pub fn WaveletPacket::reconstruct_level(Self, Int32) -> Array[Double]
 
 // Type aliases
 

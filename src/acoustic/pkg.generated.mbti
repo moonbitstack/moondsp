@@ -2,25 +2,44 @@
 package "moonbitstack/moondsp/acoustic"
 
 import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moondsp/filter",
+  "moonbitstack/moondsp/spec",
   "moonbitstack/moonnum",
 }
 
 // Values
 pub fn chroma_stft(ArrayView[Double], Double, n_fft? : Int32, hop_length? : Int32) -> Array[Array[Double]]
 
+pub fn cmvn(ArrayView[Array[Double]], variance? : Bool, eps? : Double) -> Array[Array[Double]]
+
 pub fn cqt(ArrayView[Double], Double, hop_length? : Int32, fmin? : Double, n_bins? : Int32, bins_per_octave? : Int32) -> Array[Array[@moonnum.Complex]]
 
+pub fn default_channel_weights(Int32) -> Array[Double]
+
 pub fn delta(ArrayView[Array[Double]]) -> Array[Array[Double]]
+
+pub fn denoise_wiener(ArrayView[Double], n_fft? : Int32, hop_length? : Int32, mode? : DenoiseMode, gain_floor? : Double) -> Array[Double]
 
 pub fn dwt2_haar(ArrayView[Array[Double]]) -> (Array[Array[Double]], Array[Array[Double]], Array[Array[Double]], Array[Array[Double]])
 
 pub fn dwt_haar(ArrayView[Double]) -> (Array[Double], Array[Double])
 
+pub fn gammatone_filterbank(Double, Int32, Int32, fmin? : Double, fmax? : Double) -> Array[Array[Double]]
+
 pub fn hz_to_mel(Double) -> Double
 
 pub fn idwt_haar(ArrayView[Double], ArrayView[Double]) -> Array[Double]
 
+pub fn k_weighting_sos(Double) -> Array[@filter.SosSection]
+
+pub fn lfcc(ArrayView[Double], Double, Int32, Int32, Int32, Int32, fmin? : Double, fmax? : Double) -> Array[Array[Double]]
+
+pub fn linear_filterbank(Double, Int32, Int32, fmin? : Double, fmax? : Double) -> Array[Array[Double]]
+
 pub fn lpc(ArrayView[Double], Int32) -> Array[Double]
+
+pub fn measure_lufs(ArrayView[Array[Double]], sample_rate? : Double) -> LoudnessReport
 
 pub fn mel_filterbank(Double, Int32, Int32, fmin? : Double, fmax? : Double, scale? : MelScale, norm? : Bool) -> Array[Array[Double]]
 
@@ -38,6 +57,8 @@ pub fn spectral_gate(ArrayView[Double], ArrayView[Double], n_fft? : Int32, hop_l
 
 pub fn spectral_rolloff(ArrayView[Double], Double, n_fft? : Int32, hop_length? : Int32, roll_percent? : Double) -> Array[Double]
 
+pub fn true_peak_dbtp(ArrayView[Double]) -> Double
+
 pub fn vad_segments(ArrayView[Double], frame_length? : Int32, hop_length? : Int32, threshold? : Double) -> Array[(Int32, Int32)]
 
 pub fn yin_pitch(ArrayView[Double], Double, fmin? : Double, fmax? : Double) -> Double
@@ -48,6 +69,67 @@ pub fn zero_crossing_rate(ArrayView[Double], frame_length? : Int32, hop_length? 
 
 // Types and methods
 #derive(Eq)
+pub(all) enum DenoiseMode {
+  Wiener
+  MmseLsa
+}
+
+pub struct DenoiseStream {
+  n_fft : Int32
+  hop_length : Int32
+  bins : Int32
+  mode : DenoiseMode
+  gain_floor : Double
+  alpha_dd : Double
+  win : Array[Double]
+  in_buf : Array[Double]
+  out_buf : Array[Double]
+  mut in_pos : Int32
+  mut out_read : Int32
+  noise_psd : Array[Double]
+  smooth_psd : Array[Double]
+  min_psd : Array[Double]
+  prev_gain_psd : Array[Double]
+  mut frame_idx : Int32
+}
+pub fn DenoiseStream::new(n_fft? : Int32, hop_length? : Int32, mode? : DenoiseMode, gain_floor? : Double, alpha_dd? : Double) -> Self
+pub fn DenoiseStream::reset(Self) -> Unit
+pub fn DenoiseStream::step(Self, Double) -> Double
+pub impl @spec.StreamProcessor for DenoiseStream
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LoudnessReport {
+  integrated_lufs : Double
+  short_term_lufs : Double
+  momentary_lufs : Double
+  lra_lu : Double
+  true_peak_dbtp : Double
+}
+
+pub struct LufsMeter {
+  sample_rate : Double
+  channels : Int32
+  weights : Array[Double]
+  filters : Array[@filter.SosStream]
+  block_len : Int32
+  hop_len : Int32
+  ring : Array[Double]
+  mut ring_pos : Int32
+  mut ring_filled : Int32
+  mut hop_acc : Int32
+  mut block_sum : Double
+  mut block_count : Int32
+  block_energies : Array[Double]
+  short_energies : Array[Double]
+  mut peak_abs : Double
+}
+pub fn LufsMeter::new(sample_rate? : Double, channels? : Int32, weights? : Array[Double]) -> Self
+pub fn LufsMeter::process_frame(Self, ArrayView[Double]) -> Unit
+pub fn LufsMeter::report(Self) -> LoudnessReport
+pub fn LufsMeter::reset(Self) -> Unit
+pub impl @spec.StreamProcessor for LufsMeter
+
+#derive(Eq)
 pub(all) enum MelScale {
   Htk
   Slaney
@@ -57,6 +139,30 @@ pub(all) struct PitchTrack {
   f0 : Array[Double]
   voiced_prob : Array[Double]
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) enum VadState {
+  Silence
+  Speech
+}
+
+pub struct VadStream {
+  frame_len : Int32
+  energy_threshold : Double
+  sfm_threshold : Double
+  attack_frames : Int32
+  hangover_frames : Int32
+  buf : Array[Double]
+  mut pos : Int32
+  mut state : VadState
+  mut attack_cnt : Int32
+  mut hangover_cnt : Int32
+}
+pub fn VadStream::new(frame_len? : Int32, energy_threshold? : Double, sfm_threshold? : Double, attack_frames? : Int32, hangover_frames? : Int32) -> Self
+pub fn VadStream::reset(Self) -> Unit
+pub fn VadStream::state(Self) -> VadState
+pub fn VadStream::step(Self, Double) -> Double
+pub impl @spec.StreamProcessor for VadStream
 
 // Type aliases
 

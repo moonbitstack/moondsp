@@ -120,3 +120,62 @@ test "csd, coherence, real_cepstrum, griffinlim, and find_peaks" {
   assert_true(props.prominences[0] >= 2.0)
   assert_true(props.widths[0] > 0.0)
 }
+
+///|
+test "hilbert analytic signal, unwrap phase, instantaneous frequency, and Kaiser-sinc Resampler" {
+  // Pure complex exponential envelope and instantaneous frequency recovery.
+  let fs = 200.0
+  let f0 = 20.0
+  let n = 256
+  let pi2 = 2.0 * @math.PI
+  let tone = Array::makei(n, fn(i) { @math.sin(pi2 * f0 * i.to_double() / fs) })
+  let analytic = @spectral.hilbert_analytic(tone[:])
+  assert_eq(analytic.length(), n)
+  let inst_f = @spectral.instantaneous_frequency(tone[:], fs~)
+  assert_eq(inst_f.length(), n - 1)
+  assert_true((inst_f[128] - f0).abs() < 1.0)
+
+  // Phase unwrap removes 2*pi discontinuities.
+  let wrapped = [0.0, 2.0, -2.2831853071795862, -0.2831853071795862]
+  let unw = @spectral.unwrap_phase(wrapped[:])
+  assert_true(unw[2] > unw[1])
+  assert_true(unw[3] > unw[2])
+
+  // Streaming Resampler chunked vs single-shot equality.
+  let x = Array::makei(200, fn(i) { @math.sin(pi2 * 0.04 * i.to_double()) })
+  let r_one = @spectral.Resampler::rational(441, 480)
+  let full = r_one.process_chunk(x[:])
+  let r_chk = @spectral.Resampler::rational(441, 480)
+  let parts : Array[Double] = []
+  let cuts = [0, 17, 53, 120, 200]
+  for c = 0; c < cuts.length() - 1; c = c + 1 {
+    let _ = @spec.StreamProcessor::process_into(
+      r_chk,
+      x[cuts[c]:cuts[c + 1]],
+      parts,
+    )
+  }
+  assert_eq(parts.length(), full.length())
+  for i = 0; i < full.length(); i = i + 1 {
+    assert_true(near(parts[i], full[i], tol=1.0e-12))
+  }
+
+  // Offline Kaiser-sinc fractional resampling preserves length & tone amplitude.
+  let y_frac = @spectral.resample_sinc(x[:], 3, 2)
+  assert_eq(y_frac.length(), 300)
+  let mut max_amp = 0.0
+  for i = 60; i < 240; i = i + 1 {
+    if y_frac[i].abs() > max_amp {
+      max_amp = y_frac[i].abs()
+    }
+  }
+  assert_true(max_amp > 0.9 && max_amp < 1.1)
+
+  // stft_config validates DspConfig and COLA.
+  let cfg = @spec.DspConfig::new(sample_rate=16000.0, n_fft=64, hop_length=32)
+  let win = @window.generate(@window.WindowKind::Hann, 64, periodic=true)
+  let fr = @spectral.stft_config(x[:128], cfg, win[:])
+  assert_true(fr.length() > 0)
+  let rec = @spectral.istft_config(fr[:], cfg, win[:], length=128)
+  assert_eq(rec.length(), 128)
+}

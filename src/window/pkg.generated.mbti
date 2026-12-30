@@ -10,6 +10,12 @@ pub fn dpss(Int32, Double, kmax? : Int32) -> Array[Array[Double]]
 
 pub fn generate(WindowKind, Int32, periodic? : Bool) -> Array[Double]
 
+pub fn hamming(Int32, periodic? : Bool) -> Array[Double]
+
+pub fn hann(Int32, periodic? : Bool) -> Array[Double]
+
+pub fn kaiser(Int32, Double, periodic? : Bool) -> Array[Double]
+
 // Errors
 
 // Types and methods

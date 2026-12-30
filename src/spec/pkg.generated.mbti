@@ -1,0 +1,66 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moondsp/spec"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonward",
+}
+
+// Values
+pub fn process_stream(&StreamProcessor, ArrayView[Double]) -> Array[Double]
+
+#callsite(autofill(loc))
+pub fn require_band(Double, Double, loc~ : SourceLoc) -> Unit raise Refused
+
+#callsite(autofill(loc))
+pub fn require_cutoff(Double, loc~ : SourceLoc) -> Unit raise Refused
+
+#callsite(autofill(loc))
+pub fn require_order(Int32, loc~ : SourceLoc) -> Unit raise Refused
+
+#callsite(autofill(loc))
+pub fn require_sample_rate(Double, loc~ : SourceLoc) -> Unit raise Refused
+
+// Errors
+pub(all) suberror Refused {
+  InvalidSampleRate(sr~ : Double, loc~ : String)
+  InvalidCutoff(value~ : Double, reason~ : String, loc~ : String)
+  InvalidOrder(order~ : Int32, reason~ : String, loc~ : String)
+  InvalidBand(low~ : Double, high~ : Double, reason~ : String, loc~ : String)
+  InvalidWindow(reason~ : String, loc~ : String)
+  InvalidLength(len~ : Int32, reason~ : String, loc~ : String)
+  InvalidRatio(up~ : Int32, down~ : Int32, loc~ : String)
+  ColaViolation(n_fft~ : Int32, hop~ : Int32, loc~ : String)
+  UnstableFilter(section~ : Int32, a1~ : Double, a2~ : Double, loc~ : String)
+}
+pub fn Refused::message(Self) -> String
+pub impl Show for Refused
+pub impl @moonward.ErrorClassified for Refused
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct DspConfig {
+  sample_rate : Double
+  n_fft : Int32
+  hop_length : Int32
+  strict_cola : Bool
+  cola_tol : Double
+  center : Bool
+}
+pub fn DspConfig::default() -> Self
+pub fn DspConfig::new(sample_rate? : Double, n_fft? : Int32, hop_length? : Int32, strict_cola? : Bool, cola_tol? : Double, center? : Bool) -> Self
+#callsite(autofill(loc))
+pub fn DspConfig::resolve(base? : Self, sample_rate? : Double, n_fft? : Int32, hop_length? : Int32, strict_cola? : Bool, cola_tol? : Double, center? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
+#callsite(autofill(loc))
+pub fn DspConfig::validate(Self, loc~ : SourceLoc) -> Unit raise Refused
+
+// Type aliases
+
+// Traits
+pub(open) trait StreamProcessor {
+  fn step(Self, Double) -> Double
+  fn process_into(Self, ArrayView[Double], Array[Double]) -> Int32
+  fn reset(Self) -> Unit
+  fn latency_samples(Self) -> Int32
+}

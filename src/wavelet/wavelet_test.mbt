@@ -58,3 +58,45 @@ test "wavelet filters, dwt/idwt, wavedec/waverec, dwt2/idwt2, denoise, and cwt" 
   let cw_r = @wavelet.cwt(sig[:], [1.0, 2.0][:], kind=@wavelet.Ricker)
   assert_eq(cw_r.length(), 2)
 }
+
+///|
+test "swt/iswt perfect reconstruction, swt_denoise, and WaveletPacket" {
+  let sig = Array::makei(32, fn(i) {
+    @math.sin(0.25 * i.to_double()) + 0.3 * @math.cos(0.7 * i.to_double())
+  })
+  for kind in [@wavelet.Haar, @wavelet.Db2, @wavelet.Db4] {
+    let bands = @wavelet.swt(sig[:], kind~, level=2)
+    assert_eq(bands.length(), 2)
+    assert_eq(bands[0].0.length(), sig.length())
+    assert_eq(bands[1].1.length(), sig.length())
+    let rec = @wavelet.iswt(bands[:], kind~)
+    assert_eq(rec.length(), sig.length())
+    let mut max_err = 0.0
+    for i = 0; i < sig.length(); i = i + 1 {
+      let e = (rec[i] - sig[i]).abs()
+      if e > max_err {
+        max_err = e
+      }
+    }
+    assert_true(max_err < 1.0e-5)
+  }
+
+  let dn = @wavelet.swt_denoise(sig[:], kind=@wavelet.Db4, level=2)
+  assert_eq(dn.length(), sig.length())
+
+  // WaveletPacket full binary tree: level 2 has 4 subbands and reconstructs cleanly.
+  let wp = @wavelet.WaveletPacket::decompose(
+    sig[:],
+    kind=@wavelet.Haar,
+    max_level=2,
+  )
+  let energies = wp.band_energies(2)
+  assert_eq(energies.length(), 4)
+  assert_eq(wp.node(2, 0).length(), 8)
+  let rec_wp = wp.reconstruct_level(2)
+  assert_eq(rec_wp.length(), sig.length())
+  for i = 0; i < sig.length(); i = i + 1 {
+    assert_true((rec_wp[i] - sig[i]).abs() < 1.0e-9)
+  }
+  let _ = wp.best_basis_entropy()
+}

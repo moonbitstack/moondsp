@@ -55,6 +55,47 @@ pub fn SosStream::process(
 }
 
 ///|
+pub fn SosStream::process_into(
+  self : SosStream,
+  input : ArrayView[Double],
+  output : Array[Double],
+) -> Int32 {
+  for i = 0; i < input.length(); i = i + 1 {
+    output.push(self.step(input[i]))
+  }
+  input.length()
+}
+
+///|
+pub fn SosStream::latency_samples(_self : SosStream) -> Int32 {
+  0
+}
+
+///|
+pub impl @spec.StreamProcessor for SosStream with fn step(self, x) {
+  self.step(x)
+}
+
+///|
+pub impl @spec.StreamProcessor for SosStream with fn process_into(
+  self,
+  input,
+  output,
+) {
+  self.process_into(input, output)
+}
+
+///|
+pub impl @spec.StreamProcessor for SosStream with fn reset(self) {
+  self.reset()
+}
+
+///|
+pub impl @spec.StreamProcessor for SosStream with fn latency_samples(self) {
+  self.latency_samples()
+}
+
+///|
 /// Stateful streaming FIR filter backed by a circular delay line.
 pub struct FirStream {
   taps : Array[Double]
@@ -85,6 +126,55 @@ pub fn FirStream::step(self : FirStream, x : Double) -> Double {
   }
   self.pos = (self.pos + 1) % n
   acc
+}
+
+///|
+pub fn FirStream::reset(self : FirStream) -> Unit {
+  for i = 0; i < self.buf.length(); i = i + 1 {
+    self.buf[i] = 0.0
+  }
+  self.pos = 0
+}
+
+///|
+pub fn FirStream::process_into(
+  self : FirStream,
+  input : ArrayView[Double],
+  output : Array[Double],
+) -> Int32 {
+  for i = 0; i < input.length(); i = i + 1 {
+    output.push(self.step(input[i]))
+  }
+  input.length()
+}
+
+///|
+pub fn FirStream::latency_samples(self : FirStream) -> Int32 {
+  self.taps.length() / 2
+}
+
+///|
+pub impl @spec.StreamProcessor for FirStream with fn step(self, x) {
+  self.step(x)
+}
+
+///|
+pub impl @spec.StreamProcessor for FirStream with fn process_into(
+  self,
+  input,
+  output,
+) {
+  self.process_into(input, output)
+}
+
+///|
+pub impl @spec.StreamProcessor for FirStream with fn reset(self) {
+  self.reset()
+}
+
+///|
+pub impl @spec.StreamProcessor for FirStream with fn latency_samples(self) {
+  self.latency_samples()
 }
 
 ///|

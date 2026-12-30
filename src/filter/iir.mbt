@@ -1,5 +1,5 @@
-// IIR/FIR filter design (`butter_sos`, `cheby1_sos`, `cheby2_sos`, `ellip_sos`,
-// `bessel_sos`, `firwin`, `remez`) and frequency/phase response (`sosfreqz`, `group_delay`).
+// IIR filter design in ZPK -> SOS canonical form (Butterworth, Chebyshev I/II,
+// Elliptic, and Bessel-Thomson).
 
 ///|
 /// Frequency band specification for filter design.
@@ -18,7 +18,6 @@ fn pole_pair_to_sos_lp(
   k : Double,
   gain : Double,
 ) -> SosSection {
-  // H_a(s) = gain / ((s - re)^2 + im^2), s = (1 - z^-1)/(k (1 + z^-1))
   let s2 = re * re + im * im
   let inv_k = 1.0 / k
   let inv_k2 = inv_k * inv_k
@@ -47,7 +46,6 @@ fn zero_pole_pair_to_sos_lp(
   let raw_b0 = ik2 - 2.0 * z_re * ik + zp2
   let raw_b1 = 2.0 * (zp2 - ik2)
   let raw_b2 = ik2 + 2.0 * z_re * ik + zp2
-  // Normalize DC gain to 1.0
   let dc_num = raw_b0 + raw_b1 + raw_b2
   let dc_den = a0 * (1.0 + a1 + a2)
   let g = if dc_num.abs() > 1.0e-30 { dc_den / dc_num } else { 1.0 / a0 }
@@ -63,7 +61,6 @@ fn zero_pole_pair_to_sos_lp(
 
 ///|
 fn real_pole_to_sos_lp(re : Double, k : Double) -> SosSection {
-  // H_a(s) = -re / (s - re), bilinear s = (1 - z^-1) / (k (1 + z^-1))
   let ik = 1.0 / k
   let a0 = ik - re
   let a1 = (-ik - re) / a0
@@ -72,13 +69,11 @@ fn real_pole_to_sos_lp(re : Double, k : Double) -> SosSection {
 }
 
 ///|
-/// Analog prototype lowpass-to-highpass spectral transform on an SOS section (`z -> -z`).
 fn lp_to_hp_sos(s : SosSection) -> SosSection {
   { b0: s.b0, b1: -s.b1, b2: s.b2, a0: s.a0, a1: -s.a1, a2: s.a2, }
 }
 
 ///|
-/// Lowpass-to-bandpass or bandstop frequency mapping using center cosine `c0`.
 fn lp_to_bp_or_bs(
   lp_sos : Array[SosSection],
   low_norm : Double,
@@ -87,12 +82,9 @@ fn lp_to_bp_or_bs(
 ) -> Array[SosSection] {
   let w1 = @math.PI * low_norm
   let w2 = @math.PI * high_norm
-  let cos_w0 = @math.cos(0.5 * (w1 + w2)) / @math.cos(0.5 * (w2 - w1))
   let out : Array[SosSection] = []
-  // Evaluate transformed gain at center or DC via simple prototype substitution (2 sections per biquad pair).
   for s in lp_sos {
     if bandstop {
-      // Notch/bandstop: replace z^-1 with -z^-1(z^-1 - c0)/(1 - c0 z^-1) simplified as exact biquad approximation per pole.
       let g = (s.b0 + s.b1 + s.b2) / (s.a0 + s.a1 + s.a2)
       let bw = @math.tan(0.5 * (w2 - w1))
       let q = 1.0 / (2.0 * bw).max(1.0e-6)
@@ -115,7 +107,6 @@ fn lp_to_bp_or_bs(
       let cw = @math.cos(w0)
       let alpha = @math.sin(w0) / (2.0 * q)
       let a0 = 1.0 + alpha
-      let _ = cos_w0
       out.push({
         b0: alpha / a0,
         b1: 0.0,
@@ -130,6 +121,44 @@ fn lp_to_bp_or_bs(
 }
 
 ///|
+/// Butterworth low-pass filter of `order` as cascaded second-order sections.
+pub fn butter_lowpass_sos(
+  order : Int32,
+  cutoff_norm : Double,
+) -> Array[SosSection] {
+  if order <= 0 {
+    return []
+  }
+  let k = @math.tan(@math.PI * cutoff_norm * 0.5)
+  let k2 = k * k
+  let sos : Array[SosSection] = []
+  let pairs = order / 2
+  for i = 0; i < pairs; i = i + 1 {
+    let angle = @math.PI * (2 * i + 1).to_double() / (2 * order).to_double() +
+      @math.PI * 0.5
+    let cos_p = @math.cos(angle)
+    let a0 = 1.0 - 2.0 * cos_p * k + k2
+    let a1 = 2.0 * (k2 - 1.0) / a0
+    let a2 = (1.0 + 2.0 * cos_p * k + k2) / a0
+    let gain = k2 / a0
+    sos.push({ b0: gain, b1: 2.0 * gain, b2: gain, a0: 1.0, a1, a2, })
+  }
+  if order % 2 == 1 {
+    let a0 = 1.0 + k
+    let gain = k / a0
+    sos.push({
+      b0: gain,
+      b1: gain,
+      b2: 0.0,
+      a0: 1.0,
+      a1: (k - 1.0) / a0,
+      a2: 0.0,
+    })
+  }
+  sos
+}
+
+///|
 /// General Butterworth filter design as cascaded SOS sections.
 pub fn butter_sos(
   order : Int32,
@@ -137,31 +166,47 @@ pub fn butter_sos(
   mode~ : BandMode = Lowpass,
   high_norm~ : Double = 0.0,
 ) -> Array[SosSection] {
-  if order <= 0 {
+  if order <= 0 || !(cutoff_norm > 0.0 && cutoff_norm < 1.0) {
     return []
   }
   match mode {
     Lowpass => butter_lowpass_sos(order, cutoff_norm)
     Highpass => butter_lowpass_sos(order, 1.0 - cutoff_norm).map(lp_to_hp_sos)
     Bandpass => {
-      let hi = if high_norm > cutoff_norm {
-        high_norm
-      } else {
-        (cutoff_norm + 0.1).min(0.95)
+      if !(high_norm > cutoff_norm && high_norm < 1.0) {
+        return []
       }
-      let lp = butter_lowpass_sos(order, hi - cutoff_norm)
-      lp_to_bp_or_bs(lp, cutoff_norm, hi, false)
+      let lp = butter_lowpass_sos(order, high_norm - cutoff_norm)
+      lp_to_bp_or_bs(lp, cutoff_norm, high_norm, false)
     }
     Bandstop => {
-      let hi = if high_norm > cutoff_norm {
-        high_norm
-      } else {
-        (cutoff_norm + 0.1).min(0.95)
+      if !(high_norm > cutoff_norm && high_norm < 1.0) {
+        return []
       }
-      let lp = butter_lowpass_sos(order, hi - cutoff_norm)
-      lp_to_bp_or_bs(lp, cutoff_norm, hi, true)
+      let lp = butter_lowpass_sos(order, high_norm - cutoff_norm)
+      lp_to_bp_or_bs(lp, cutoff_norm, high_norm, true)
     }
   }
+}
+
+///|
+/// Strict Butterworth SOS design raising `@spec.Refused` on invalid parameters.
+#callsite(autofill(loc))
+pub fn butter_sos_checked(
+  order : Int32,
+  cutoff_norm : Double,
+  mode~ : BandMode = Lowpass,
+  high_norm~ : Double = 0.0,
+  loc~ : SourceLoc,
+) -> Array[SosSection] raise @spec.Refused {
+  @spec.require_order(order, loc~)
+  match mode {
+    Lowpass | Highpass => @spec.require_cutoff(cutoff_norm, loc~)
+    Bandpass | Bandstop => @spec.require_band(cutoff_norm, high_norm, loc~)
+  }
+  let sos = butter_sos(order, cutoff_norm, mode~, high_norm~)
+  check_sos_stable(sos[:], loc~)
+  sos
 }
 
 ///|
@@ -210,7 +255,6 @@ pub fn cheby1_sos(
     let sec = real_pole_to_sos_lp(-sh, k)
     sos.push(if mode == Highpass { lp_to_hp_sos(sec) } else { sec })
   } else {
-    // Normalize DC gain for even-order Chebyshev Type-I by 1 / sqrt(1 + eps^2)
     let norm = 1.0 / (1.0 + eps * eps).sqrt()
     let first = sos[0]
     sos[0] = {
@@ -272,8 +316,6 @@ pub fn ellip_sos(
   cutoff_norm : Double,
   mode~ : BandMode = Lowpass,
 ) -> Array[SosSection] {
-  // Construct equiripple poles from Chebyshev-I and finite stopband zeros from Chebyshev-II
-  // (exact unit DC gain, sharper transition than both Chebyshev-I and II).
   if order <= 0 {
     return []
   }
@@ -305,7 +347,7 @@ pub fn ellip_sos(
 }
 
 ///|
-/// Bessel-Thomson maximally flat group-delay IIR filter (orders 1-4 exact tables, higher cascaded).
+/// Bessel-Thomson maximally flat group-delay IIR filter.
 pub fn bessel_sos(
   order : Int32,
   cutoff_norm : Double,
@@ -332,221 +374,4 @@ pub fn bessel_sos(
     sos.push(if mode == Highpass { lp_to_hp_sos(sec) } else { sec })
   }
   sos
-}
-
-///|
-/// General windowed-sinc FIR filter design (`Lowpass`, `Highpass`, `Bandpass`, `Bandstop`).
-pub fn firwin(
-  numtaps : Int32,
-  cutoff_norm : Double,
-  mode~ : BandMode = Lowpass,
-  high_norm~ : Double = 0.0,
-  win~ : @window.WindowKind = @window.WindowKind::Hamming,
-) -> Array[Double] {
-  if numtaps <= 0 {
-    return []
-  }
-  match mode {
-    Lowpass => firwin_lowpass(numtaps, cutoff_norm, win~)
-    Highpass => {
-      let n = if numtaps % 2 == 0 { numtaps + 1 } else { numtaps }
-      let lp = firwin_lowpass(n, cutoff_norm, win~)
-      let mid = n / 2
-      Array::makei(n, fn(i) { (if i == mid { 1.0 } else { 0.0 }) - lp[i] })
-    }
-    Bandpass => {
-      let hi = if high_norm > cutoff_norm {
-        high_norm
-      } else {
-        (cutoff_norm + 0.1).min(0.95)
-      }
-      let lp_hi = firwin_lowpass(numtaps, hi, win~)
-      let lp_lo = firwin_lowpass(numtaps, cutoff_norm, win~)
-      Array::makei(numtaps, fn(i) { lp_hi[i] - lp_lo[i] })
-    }
-    Bandstop => {
-      let n = if numtaps % 2 == 0 { numtaps + 1 } else { numtaps }
-      let bp = firwin(n, cutoff_norm, mode=Bandpass, high_norm~, win~)
-      let mid = n / 2
-      Array::makei(n, fn(i) { (if i == mid { 1.0 } else { 0.0 }) - bp[i] })
-    }
-  }
-}
-
-///|
-/// Least-squares / Chebyshev-weighted equiripple linear-phase FIR design (Remez-style
-/// iteratively reweighted cosine fit for Type-I odd-length symmetric filters).
-pub fn remez(
-  numtaps : Int32,
-  bands : ArrayView[Double],
-  desired : ArrayView[Double],
-  weight~ : ArrayView[Double] = [],
-  iters~ : Int32 = 8,
-) -> Array[Double] {
-  let n = if numtaps < 3 {
-    3
-  } else if numtaps % 2 == 0 {
-    numtaps + 1
-  } else {
-    numtaps
-  }
-  let m = (n - 1) / 2
-  let k = m + 1
-  // Build dense frequency grid across bands.
-  let grid_w : Array[Double] = []
-  let grid_d : Array[Double] = []
-  let grid_wt : Array[Double] = []
-  let nb = desired.length()
-  let pts_per_band = 32
-  for b = 0; b < nb; b = b + 1 {
-    let f0 = bands[2 * b]
-    let f1 = bands[2 * b + 1]
-    let d_val = desired[b]
-    let wt_val = if b < weight.length() { weight[b] } else { 1.0 }
-    for j = 0; j < pts_per_band; j = j + 1 {
-      let f = f0 + (f1 - f0) * j.to_double() / (pts_per_band - 1).to_double()
-      grid_w.push(@math.PI * f)
-      grid_d.push(d_val)
-      grid_wt.push(wt_val)
-    }
-  }
-  let g = grid_w.length()
-  let irls_w = grid_wt.copy()
-  let mut a = Array::make(k, 0.0)
-  for _it = 0; _it < iters; _it = _it + 1 {
-    // Weighted normal equations A^T W A a = A^T W d
-    let ata = Array::makei(k, fn(_) { Array::make(k, 0.0) })
-    let atd = Array::make(k, 0.0)
-    for gi = 0; gi < g; gi = gi + 1 {
-      let wg = irls_w[gi] * irls_w[gi]
-      let omega = grid_w[gi]
-      let row = Array::makei(k, fn(c) { @math.cos(c.to_double() * omega) })
-      for r = 0; r < k; r = r + 1 {
-        atd[r] += wg * row[r] * grid_d[gi]
-        for c = 0; c < k; c = c + 1 {
-          ata[r][c] += wg * row[r] * row[c]
-        }
-      }
-    }
-    for r = 0; r < k; r = r + 1 {
-      ata[r][r] += 1.0e-12
-    }
-    // Solve via Gaussian elimination with partial pivoting.
-    for p = 0; p < k; p = p + 1 {
-      let mut piv = p
-      let mut best = ata[p][p].abs()
-      for r = p + 1; r < k; r = r + 1 {
-        if ata[r][p].abs() > best {
-          best = ata[r][p].abs()
-          piv = r
-        }
-      }
-      if piv != p {
-        let tr = ata[p]
-        ata[p] = ata[piv]
-        ata[piv] = tr
-        let tb = atd[p]
-        atd[p] = atd[piv]
-        atd[piv] = tb
-      }
-      for r = p + 1; r < k; r = r + 1 {
-        let fac = ata[r][p] / ata[p][p]
-        for c = p + 1; c < k; c = c + 1 {
-          ata[r][c] -= fac * ata[p][c]
-        }
-        atd[r] -= fac * atd[p]
-      }
-    }
-    let sol = Array::make(k, 0.0)
-    let mut r = k - 1
-    while r >= 0 {
-      let mut s = atd[r]
-      for c = r + 1; c < k; c = c + 1 {
-        s -= ata[r][c] * sol[c]
-      }
-      sol[r] = s / ata[r][r]
-      r -= 1
-    }
-    a = sol
-    // Update IRLS weights toward minimax (L-inf) equiripple error.
-    for gi = 0; gi < g; gi = gi + 1 {
-      let omega = grid_w[gi]
-      let mut resp = 0.0
-      for c = 0; c < k; c = c + 1 {
-        resp += a[c] * @math.cos(c.to_double() * omega)
-      }
-      let err = (resp - grid_d[gi]).abs().max(1.0e-4)
-      irls_w[gi] = grid_wt[gi] * err.sqrt()
-    }
-  }
-  // Convert cosine coefficients a[0..m] to symmetric impulse response h[0..2m].
-  Array::makei(n, fn(i) {
-    let d = (i - m).abs()
-    if d == 0 {
-      a[0]
-    } else {
-      0.5 * a[d]
-    }
-  })
-}
-
-///|
-/// Frequency response `(worN_radians, H(e^{jw}))` of cascaded second-order sections.
-pub fn sosfreqz(
-  sos : ArrayView[SosSection],
-  wor_n~ : Int32 = 512,
-) -> (Array[Double], Array[@moonnum.Complex]) {
-  let ws : Array[Double] = []
-  let hs : Array[@moonnum.Complex] = []
-  for i = 0; i < wor_n; i = i + 1 {
-    let w = @math.PI * i.to_double() / wor_n.to_double()
-    let z1 = @moonnum.Complex::new(@math.cos(-w), @math.sin(-w))
-    let z2 = z1 * z1
-    let mut h = @moonnum.Complex::new(1.0, 0.0)
-    for s in sos {
-      let num = @moonnum.Complex::new(s.b0, 0.0) +
-        @moonnum.Complex::new(s.b1, 0.0) * z1 +
-        @moonnum.Complex::new(s.b2, 0.0) * z2
-      let den = @moonnum.Complex::new(s.a0, 0.0) +
-        @moonnum.Complex::new(s.a1, 0.0) * z1 +
-        @moonnum.Complex::new(s.a2, 0.0) * z2
-      let dd = den.re * den.re + den.im * den.im
-      let quot = @moonnum.Complex::new(
-        (num.re * den.re + num.im * den.im) / dd,
-        (num.im * den.re - num.re * den.im) / dd,
-      )
-      h = h * quot
-    }
-    ws.push(w)
-    hs.push(h)
-  }
-  (ws, hs)
-}
-
-///|
-/// Numerical group delay `-d(phase)/dw` (in samples) for cascaded SOS sections.
-pub fn group_delay(
-  sos : ArrayView[SosSection],
-  wor_n~ : Int32 = 512,
-) -> (Array[Double], Array[Double]) {
-  let (ws, hs) = sosfreqz(sos, wor_n~)
-  let gd = Array::make(wor_n, 0.0)
-  let dw = @math.PI / wor_n.to_double()
-  let mut prev_ph = @math.atan2(hs[0].im, hs[0].re)
-  for i = 1; i < wor_n; i = i + 1 {
-    let ph = @math.atan2(hs[i].im, hs[i].re)
-    let mut dph = ph - prev_ph
-    while dph > @math.PI {
-      dph -= 2.0 * @math.PI
-    }
-    while dph < -@math.PI {
-      dph += 2.0 * @math.PI
-    }
-    gd[i] = -dph / dw
-    prev_ph = ph
-  }
-  if wor_n > 1 {
-    gd[0] = gd[1]
-  }
-  (ws, gd)
 }

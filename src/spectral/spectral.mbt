@@ -1,5 +1,8 @@
+// Time-frequency analysis: STFT/ISTFT, periodogram, Welch PSD, CSD, coherence, and Griffin-Lim.
+
 ///|
-/// Short-time Fourier transform of `x`: frames of length `n_fft`, hop `hop_length`, multiplied by `win` and transformed with a one-sided real FFT.
+/// Short-time Fourier transform of `x`: frames of length `n_fft`, hop `hop_length`,
+/// multiplied by `win` and transformed with a one-sided real FFT.
 pub fn stft(
   x : ArrayView[Double],
   n_fft : Int32,
@@ -24,7 +27,29 @@ pub fn stft(
 }
 
 ///|
-/// Inverse STFT with overlap-add normalisation; non-negative `length` trims the result to that many samples.
+/// Config-validated STFT checking `DspConfig` invariants and COLA compliance when enabled.
+#callsite(autofill(loc))
+pub fn stft_config(
+  x : ArrayView[Double],
+  config : @spec.DspConfig,
+  win : ArrayView[Double],
+  loc~ : SourceLoc,
+) -> Array[Array[@moonnum.Complex]] raise @spec.Refused {
+  config.validate(loc~)
+  if config.strict_cola &&
+    win.length() > 0 &&
+    !@window.check_cola(win, config.hop_length, tol=config.cola_tol) {
+    raise @spec.Refused::ColaViolation(
+      n_fft=config.n_fft,
+      hop=config.hop_length,
+      loc=loc.to_string(),
+    )
+  }
+  stft(x, config.n_fft, config.hop_length, win)
+}
+
+///|
+/// Inverse STFT with overlap-add normalisation; non-negative `length` trims the result.
 pub fn istft(
   frames : ArrayView[Array[@moonnum.Complex]],
   n_fft : Int32,
@@ -63,7 +88,30 @@ pub fn istft(
 }
 
 ///|
-/// Hann-windowed periodogram estimate of one-sided power spectral density; returns frequency bins and PSD values.
+/// Config-validated inverse STFT checking `DspConfig` invariants and NOLA compliance.
+#callsite(autofill(loc))
+pub fn istft_config(
+  frames : ArrayView[Array[@moonnum.Complex]],
+  config : @spec.DspConfig,
+  win : ArrayView[Double],
+  length~ : Int32 = -1,
+  loc~ : SourceLoc,
+) -> Array[Double] raise @spec.Refused {
+  config.validate(loc~)
+  if config.strict_cola &&
+    win.length() > 0 &&
+    !@window.check_nola(win, config.hop_length, tol=config.cola_tol) {
+    raise @spec.Refused::ColaViolation(
+      n_fft=config.n_fft,
+      hop=config.hop_length,
+      loc=loc.to_string(),
+    )
+  }
+  istft(frames, config.n_fft, config.hop_length, win, length~)
+}
+
+///|
+/// Hann-windowed periodogram estimate of one-sided power spectral density.
 pub fn periodogram(
   x : ArrayView[Double],
   fs~ : Double = 1.0,
@@ -97,7 +145,7 @@ pub fn periodogram(
 }
 
 ///|
-/// Welch averaged periodogram over Hann-windowed frames; returns frequencies and PSD values.
+/// Welch averaged periodogram over Hann-windowed frames.
 pub fn welch(
   x : ArrayView[Double],
   n_fft : Int32,
@@ -130,90 +178,6 @@ pub fn welch(
     }
   }
   (freqs, psd)
-}
-
-///|
-/// Instantaneous amplitude envelope of `x` via the analytic signal.
-pub fn hilbert_envelope(x : ArrayView[Double]) -> Array[Double] {
-  let n = x.length()
-  if n == 0 {
-    return []
-  }
-  let cx : Array[@moonnum.Complex] = []
-  for v in x {
-    cx.push(@moonnum.Complex::new(v, 0.0))
-  }
-  let spec = @fft.fft(cx)
-  let h = Array::make(n, 0.0)
-  h[0] = 1.0
-  if n % 2 == 0 {
-    h[n / 2] = 1.0
-    for k = 1; k < n / 2; k = k + 1 {
-      h[k] = 2.0
-    }
-  } else {
-    for k = 1; k <= (n - 1) / 2; k = k + 1 {
-      h[k] = 2.0
-    }
-  }
-  for k = 0; k < n; k = k + 1 {
-    spec[k] = @moonnum.Complex::new(spec[k].re * h[k], spec[k].im * h[k])
-  }
-  let analytic = @fft.ifft(spec)
-  analytic.map(fn(c) { (c.re * c.re + c.im * c.im).sqrt() })
-}
-
-///|
-/// Rational resampling by the factor `up / down` using a Kaiser-windowed polyphase FIR.
-pub fn resample_poly(
-  x : ArrayView[Double],
-  up : Int32,
-  down : Int32,
-) -> Array[Double] {
-  if x.length() == 0 || up <= 0 || down <= 0 {
-    return []
-  }
-  let up_len = x.length() * up
-  let upsampled = Array::make(up_len, 0.0)
-  for i = 0; i < x.length(); i = i + 1 {
-    upsampled[i * up] = x[i] * up.to_double()
-  }
-  let max_factor = if up >= down { up } else { down }
-  let half_len = 4 * max_factor
-  let numtaps = 2 * half_len + 1
-  let cutoff = 1.0 / max_factor.to_double()
-  let win = @window.generate(@window.WindowKind::Kaiser(5.0), numtaps)
-  let h = Array::make(numtaps, 0.0)
-  let mut hsum = 0.0
-  for i = 0; i < numtaps; i = i + 1 {
-    let t = (i - half_len).to_double()
-    let sinc_v = if t == 0.0 {
-      cutoff
-    } else {
-      @math.sin(@math.PI * cutoff * t) / (@math.PI * t)
-    }
-    h[i] = sinc_v * win[i]
-    hsum = hsum + h[i]
-  }
-  if hsum != 0.0 {
-    for i = 0; i < numtaps; i = i + 1 {
-      h[i] = h[i] / hsum
-    }
-  }
-  let out : Array[Double] = []
-  let mut idx = 0
-  while idx < up_len {
-    let mut acc = 0.0
-    for k = 0; k < numtaps; k = k + 1 {
-      let src = idx + half_len - k
-      if src >= 0 && src < up_len {
-        acc = acc + upsampled[src] * h[k]
-      }
-    }
-    out.push(acc)
-    idx = idx + down
-  }
-  out
 }
 
 ///|
@@ -287,29 +251,14 @@ pub fn coherence(
 }
 
 ///|
-/// Real cepstrum `ifft(log(|fft(x)|)).real`.
-pub fn real_cepstrum(x : ArrayView[Double]) -> Array[Double] {
-  let n = x.length()
-  if n == 0 {
-    return []
-  }
-  let cx = Array::makei(n, fn(i) { @moonnum.Complex::new(x[i], 0.0) })
-  let spec = @fft.fft(cx)
-  let log_mag = spec.map(fn(c) {
-    let m = (c.re * c.re + c.im * c.im).sqrt().max(1.0e-20)
-    @moonnum.Complex::new(@math.ln(m), 0.0)
-  })
-  @fft.ifft(log_mag).map(fn(c) { c.re })
-}
-
-///|
-/// Reconstructs a time-domain signal from a magnitude spectrogram via Griffin-Lim iteration.
+/// Reconstructs a time-domain signal from a magnitude spectrogram via fast Griffin-Lim iteration.
 pub fn griffinlim(
   mag : ArrayView[Array[Double]],
   n_fft : Int32,
   hop_length : Int32,
   win : ArrayView[Double],
   iters~ : Int32 = 16,
+  momentum~ : Double = 0.0,
 ) -> Array[Double] {
   let n_frames = mag.length()
   if n_frames == 0 || n_fft <= 0 || hop_length <= 0 {
@@ -319,26 +268,34 @@ pub fn griffinlim(
   let mut spec = Array::makei(n_frames, fn(f) {
     Array::makei(bins, fn(k) { @moonnum.Complex::new(mag[f][k], 0.0) })
   })
+  let mut tprev = Array::makei(n_frames, fn(f) {
+    Array::makei(bins, fn(k) { @moonnum.Complex::new(mag[f][k], 0.0) })
+  })
   let sig_len = (n_frames - 1) * hop_length + n_fft
-  let mut y = Array::make(sig_len, 0.0)
   for _it = 0; _it < iters; _it = _it + 1 {
-    y = istft(spec[:], n_fft, hop_length, win, length=sig_len)
+    let y = istft(spec[:], n_fft, hop_length, win, length=sig_len)
     let est = stft(y[:], n_fft, hop_length, win)
-    spec = Array::makei(n_frames, fn(f) {
+    let next_spec = Array::makei(n_frames, fn(f) {
       Array::makei(bins, fn(k) {
         let e = if f < est.length() && k < est[f].length() {
           est[f][k]
         } else {
           @moonnum.Complex::new(1.0, 0.0)
         }
-        let m = (e.re * e.re + e.im * e.im).sqrt()
+        let ex = @moonnum.Complex::new(
+          e.re + momentum * (e.re - tprev[f][k].re),
+          e.im + momentum * (e.im - tprev[f][k].im),
+        )
+        let m = (ex.re * ex.re + ex.im * ex.im).sqrt()
         if m <= 1.0e-12 {
           @moonnum.Complex::new(mag[f][k], 0.0)
         } else {
-          @moonnum.Complex::new(mag[f][k] * e.re / m, mag[f][k] * e.im / m)
+          @moonnum.Complex::new(mag[f][k] * ex.re / m, mag[f][k] * ex.im / m)
         }
       })
     })
+    tprev = est
+    spec = next_spec
   }
   istft(spec[:], n_fft, hop_length, win, length=sig_len)
 }

@@ -226,6 +226,28 @@ pub fn check_cola(
 }
 
 ///|
+/// Symmetric (`periodic=false`) or DFT-even (`periodic=true`) Hann window of `n` samples.
+pub fn hann(n : Int32, periodic~ : Bool = false) -> Array[Double] {
+  generate(Hann, n, periodic~)
+}
+
+///|
+/// Symmetric or periodic Hamming window of `n` samples.
+pub fn hamming(n : Int32, periodic~ : Bool = false) -> Array[Double] {
+  generate(Hamming, n, periodic~)
+}
+
+///|
+/// Symmetric or periodic Kaiser window of `n` samples with shape parameter `beta`.
+pub fn kaiser(
+  n : Int32,
+  beta : Double,
+  periodic~ : Bool = false,
+) -> Array[Double] {
+  generate(Kaiser(beta), n, periodic~)
+}
+
+///|
 /// Checks the Non-zero Overlap-Add (NOLA) constraint for squared window `win` and hop `hop`.
 pub fn check_nola(
   win : ArrayView[Double],

@@ -3,6 +3,7 @@ package "moonbitstack/moondsp"
 
 import {
   "moonbitstack/moondsp/filter",
+  "moonbitstack/moondsp/spec",
   "moonbitstack/moondsp/spectral",
   "moonbitstack/moondsp/wavelet",
   "moonbitstack/moonnum",
@@ -44,5 +45,10 @@ pub fn stft(ArrayView[Double], Int32, Int32, ArrayView[Double]) -> Array[Array[@
 // Types and methods
 
 // Type aliases
+pub using @spec {type DspConfig}
+
+pub using @spec {type Refused}
+
+pub using @spec {trait StreamProcessor}
 
 // Traits

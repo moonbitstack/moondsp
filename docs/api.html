@@ -49,7 +49,7 @@
       <h1>API reference</h1>
       <p class="lede">Every public declaration exported by every published package, grouped by package and generated from the compiler's interface files and the <code>///</code> comments in source. Regenerate with <code>python3 scripts/gen_api.py</code>.</p>
       <div class="api-summary">
-        <span>100 public declarations across 7 packages, generated from pkg.generated.mbti and /// comments.</span>
+        <span>150 public declarations across 8 packages, generated from pkg.generated.mbti and /// comments.</span>
         <span>Source of truth: <code>pkg.generated.mbti</code> + <code>src/**/*.mbt</code></span>
       </div>
     </header>
@@ -57,18 +57,19 @@
     <div class="bay api-search" role="search">
       <label for="api-filter">Query</label>
       <input type="search" id="api-filter" placeholder="Filter declarations by name, signature or description" aria-label="Filter API declarations" autocomplete="off" spellcheck="false">
-      <span class="filter-count" id="api-match">100 / 100</span>
+      <span class="filter-count" id="api-match">150 / 150</span>
     </div>
     <p class="api-empty" id="api-empty" hidden>No declarations match that query.</p>
 
     <nav class="bay pkg-bay" aria-label="Packages">
       <a class="pkg-socket" href="#pkg-root"><span class="socket-led" aria-hidden="true"></span><span class="socket-path">/root</span><span class="socket-count">15</span></a>
-      <a class="pkg-socket" href="#pkg-window"><span class="socket-led" aria-hidden="true"></span><span class="socket-path">/window</span><span class="socket-count">5</span></a>
-      <a class="pkg-socket" href="#pkg-filter"><span class="socket-led" aria-hidden="true"></span><span class="socket-path">/filter</span><span class="socket-count">28</span></a>
-      <a class="pkg-socket" href="#pkg-spectral"><span class="socket-led" aria-hidden="true"></span><span class="socket-path">/spectral</span><span class="socket-count">12</span></a>
-      <a class="pkg-socket" href="#pkg-acoustic"><span class="socket-led" aria-hidden="true"></span><span class="socket-path">/acoustic</span><span class="socket-count">21</span></a>
-      <a class="pkg-socket" href="#pkg-wavelet"><span class="socket-led" aria-hidden="true"></span><span class="socket-path">/wavelet</span><span class="socket-count">14</span></a>
-      <a class="pkg-socket" href="#pkg-laws"><span class="socket-led" aria-hidden="true"></span><span class="socket-path">/laws</span><span class="socket-count">5</span></a>
+      <a class="pkg-socket" href="#pkg-spec"><span class="socket-led" aria-hidden="true"></span><span class="socket-path">/spec</span><span class="socket-count">4</span></a>
+      <a class="pkg-socket" href="#pkg-window"><span class="socket-led" aria-hidden="true"></span><span class="socket-path">/window</span><span class="socket-count">8</span></a>
+      <a class="pkg-socket" href="#pkg-filter"><span class="socket-led" aria-hidden="true"></span><span class="socket-path">/filter</span><span class="socket-count">37</span></a>
+      <a class="pkg-socket" href="#pkg-spectral"><span class="socket-led" aria-hidden="true"></span><span class="socket-path">/spectral</span><span class="socket-count">19</span></a>
+      <a class="pkg-socket" href="#pkg-acoustic"><span class="socket-led" aria-hidden="true"></span><span class="socket-path">/acoustic</span><span class="socket-count">36</span></a>
+      <a class="pkg-socket" href="#pkg-wavelet"><span class="socket-led" aria-hidden="true"></span><span class="socket-path">/wavelet</span><span class="socket-count">18</span></a>
+      <a class="pkg-socket" href="#pkg-laws"><span class="socket-led" aria-hidden="true"></span><span class="socket-path">/laws</span><span class="socket-count">13</span></a>
     </nav>
 
     <div class="api-packages">
@@ -90,7 +91,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn butter_lowpass_sos(Int32, Double) -&gt; Array[@filter.SosSection]</pre>
-          <p class="decl-doc">Design an <code>order</code>-th order Butterworth low-pass filter as cascaded second-order sections; <code>cutoff_norm</code> is the normalised cutoff in <code>(0, 1)</code> relative to Nyquist.</p>
+          <p class="decl-doc decl-doc-empty">No additional notes.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-butter_sos">
@@ -101,7 +102,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn butter_sos(Int32, Double, mode? : @filter.BandMode, high_norm? : Double) -&gt; Array[@filter.SosSection]</pre>
-          <p class="decl-doc">General Butterworth filter design as cascaded second-order sections.</p>
+          <p class="decl-doc decl-doc-empty">No additional notes.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-cqt">
@@ -112,7 +113,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn cqt(ArrayView[Double], Double, hop_length? : Int32, fmin? : Double, n_bins? : Int32, bins_per_octave? : Int32) -&gt; Array[Array[@moonnum.Complex]]</pre>
-          <p class="decl-doc">Constant-Q Transform across log-spaced frequency bins.</p>
+          <p class="decl-doc decl-doc-empty">No additional notes.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-dwt">
@@ -123,7 +124,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn dwt(ArrayView[Double], kind? : @wavelet.WaveletKind) -&gt; (Array[Double], Array[Double])</pre>
-          <p class="decl-doc">Single-level 1D Discrete Wavelet Transform returning <code>(approx, detail)</code>.</p>
+          <p class="decl-doc decl-doc-empty">No additional notes.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-filtfilt_sos">
@@ -134,7 +135,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn filtfilt_sos(ArrayView[@filter.SosSection], ArrayView[Double]) -&gt; Array[Double]</pre>
-          <p class="decl-doc">Zero-phase forward-backward filtering through cascaded second-order sections.</p>
+          <p class="decl-doc decl-doc-empty">No additional notes.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-find_peaks">
@@ -145,7 +146,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn find_peaks(ArrayView[Double], height? : Double, distance? : Int32, prominence? : Double) -&gt; (Array[Int32], @spectral.PeakProps)</pre>
-          <p class="decl-doc">Finds local maxima in <code>x</code> with height, distance, prominence, and width metrics.</p>
+          <p class="decl-doc decl-doc-empty">No additional notes.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-hamming">
@@ -156,7 +157,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn hamming(Int32, periodic? : Bool) -&gt; Array[Double]</pre>
-          <p class="decl-doc">Symmetric or periodic Hamming window of <code>n</code> samples.</p>
+          <p class="decl-doc decl-doc-empty">No additional notes.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-hann">
@@ -167,7 +168,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn hann(Int32, periodic? : Bool) -&gt; Array[Double]</pre>
-          <p class="decl-doc">Symmetric (<code>periodic=false</code>) or DFT-even (<code>periodic=true</code>) Hann window of <code>n</code> samples.</p>
+          <p class="decl-doc decl-doc-empty">No additional notes.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-idwt">
@@ -178,7 +179,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn idwt(ArrayView[Double], ArrayView[Double], kind? : @wavelet.WaveletKind) -&gt; Array[Double]</pre>
-          <p class="decl-doc">Inverse single-level 1D Discrete Wavelet Transform.</p>
+          <p class="decl-doc decl-doc-empty">No additional notes.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-istft">
@@ -189,7 +190,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn istft(ArrayView[Array[@moonnum.Complex]], Int32, Int32, ArrayView[Double], length? : Int32) -&gt; Array[Double]</pre>
-          <p class="decl-doc">Inverse STFT with overlap-add normalisation; non-negative <code>length</code> trims the result to that many samples.</p>
+          <p class="decl-doc decl-doc-empty">No additional notes.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-kaiser">
@@ -200,7 +201,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn kaiser(Int32, Double, periodic? : Bool) -&gt; Array[Double]</pre>
-          <p class="decl-doc">Symmetric or periodic Kaiser window of <code>n</code> samples with shape parameter <code>beta</code>.</p>
+          <p class="decl-doc decl-doc-empty">No additional notes.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-lpc">
@@ -211,7 +212,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn lpc(ArrayView[Double], Int32) -&gt; Array[Double]</pre>
-          <p class="decl-doc">Linear Predictive Coding coefficients via Levinson-Durbin recursion.</p>
+          <p class="decl-doc decl-doc-empty">No additional notes.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-mfcc">
@@ -222,7 +223,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn mfcc(ArrayView[Double], Double, Int32, Int32, Int32, Int32) -&gt; Array[Array[Double]]</pre>
-          <p class="decl-doc">Mel-frequency cepstral coefficients of <code>x</code> for the given sample rate, frame size, hop, mel band count and output coefficient count.</p>
+          <p class="decl-doc decl-doc-empty">No additional notes.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-sosfilt">
@@ -233,7 +234,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn sosfilt(ArrayView[@filter.SosSection], ArrayView[Double]) -&gt; Array[Double]</pre>
-          <p class="decl-doc">Filter <code>x</code> through cascaded second-order sections in transposed direct form II.</p>
+          <p class="decl-doc decl-doc-empty">No additional notes.</p>
           </div>
         </article>
         <article class="decl" id="decl-root-stft">
@@ -244,7 +245,95 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn stft(ArrayView[Double], Int32, Int32, ArrayView[Double]) -&gt; Array[Array[@moonnum.Complex]]</pre>
-          <p class="decl-doc">Short-time Fourier transform of <code>x</code>: frames of length <code>n_fft</code>, hop <code>hop_length</code>, multiplied by <code>win</code> and transformed with a one-sided real FFT.</p>
+          <p class="decl-doc decl-doc-empty">No additional notes.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="bay api-pkg" id="pkg-spec">
+      <div class="bay-head">
+        <span class="bay-title">moonbitstack/moondsp/spec</span>
+        <span class="count-chip">4 declarations</span>
+      </div>
+      <div class="pkg-intro">
+        <h2>Contracts and configuration</h2>
+        <p>Shared Refused error type, DspConfig with @moonknob three-tier resolution, and open StreamProcessor trait.</p>
+      </div>
+      <div class="decl-list">
+        <article class="decl" id="decl-spec-process_stream">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">process_stream</code>
+            <a class="decl-anchor" href="#decl-spec-process_stream" aria-label="Permalink to process_stream">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn process_stream(&amp;StreamProcessor, ArrayView[Double]) -&gt; Array[Double]</pre>
+          <p class="decl-doc">Convenience helper processing a slice through any <code>&amp;StreamProcessor</code>.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-spec-Refused">
+          <div class="decl-head">
+            <span class="decl-kind kind-suberror">suberror</span>
+            <code class="decl-name">Refused</code>
+            <a class="decl-anchor" href="#decl-spec-Refused" aria-label="Permalink to Refused">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub(all) suberror Refused {
+  InvalidSampleRate(sr~ : Double, loc~ : String)
+  InvalidCutoff(value~ : Double, reason~ : String, loc~ : String)
+  InvalidOrder(order~ : Int32, reason~ : String, loc~ : String)
+  InvalidBand(low~ : Double, high~ : Double, reason~ : String, loc~ : String)
+  InvalidWindow(reason~ : String, loc~ : String)
+  InvalidLength(len~ : Int32, reason~ : String, loc~ : String)
+  InvalidRatio(up~ : Int32, down~ : Int32, loc~ : String)
+  ColaViolation(n_fft~ : Int32, hop~ : Int32, loc~ : String)
+  UnstableFilter(section~ : Int32, a1~ : Double, a2~ : Double, loc~ : String)
+}
+pub fn Refused::message(Self) -&gt; String
+pub impl Show for Refused
+pub impl @moonward.ErrorClassified for Refused</pre>
+          <p class="decl-doc">Structured error raised when DSP parameters or signals violate invariants.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-spec-DspConfig">
+          <div class="decl-head">
+            <span class="decl-kind kind-decl">decl</span>
+            <code class="decl-name">DspConfig</code>
+            <a class="decl-anchor" href="#decl-spec-DspConfig" aria-label="Permalink to DspConfig">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">#derive(Eq, @debug.Debug)
+pub(all) struct DspConfig {
+  sample_rate : Double
+  n_fft : Int32
+  hop_length : Int32
+  strict_cola : Bool
+  cola_tol : Double
+  center : Bool
+}
+pub fn DspConfig::default() -&gt; Self
+pub fn DspConfig::new(sample_rate? : Double, n_fft? : Int32, hop_length? : Int32, strict_cola? : Bool, cola_tol? : Double, center? : Bool) -&gt; Self
+#callsite(autofill(loc))
+pub fn DspConfig::resolve(base? : Self, sample_rate? : Double, n_fft? : Int32, hop_length? : Int32, strict_cola? : Bool, cola_tol? : Double, center? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self
+#callsite(autofill(loc))
+pub fn DspConfig::validate(Self, loc~ : SourceLoc) -&gt; Unit raise Refused</pre>
+          <p class="decl-doc">Validates configuration invariants, raising <code>Refused</code> on violations.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-spec-StreamProcessor">
+          <div class="decl-head">
+            <span class="decl-kind kind-trait">trait</span>
+            <code class="decl-name">StreamProcessor</code>
+            <a class="decl-anchor" href="#decl-spec-StreamProcessor" aria-label="Permalink to StreamProcessor">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub(open) trait StreamProcessor {
+  fn step(Self, Double) -&gt; Double
+  fn process_into(Self, ArrayView[Double], Array[Double]) -&gt; Int32
+  fn reset(Self) -&gt; Unit
+  fn latency_samples(Self) -&gt; Int32
+}</pre>
+          <p class="decl-doc">Open protocol implemented by all stateful streaming DSP processors. Callers can chain built-in filters, resamplers, denoisers, loudness meters, or custom third-party effects uniformly without heap churn per sample.</p>
           </div>
         </article>
       </div>
@@ -252,11 +341,11 @@
     <section class="bay api-pkg" id="pkg-window">
       <div class="bay-head">
         <span class="bay-title">moonbitstack/moondsp/window</span>
-        <span class="count-chip">5 declarations</span>
+        <span class="count-chip">8 declarations</span>
       </div>
       <div class="pkg-intro">
         <h2>Spectral windows</h2>
-        <p>Hann, Hamming, Blackman, Blackman-Harris, Kaiser, Tukey and custom sample windows.</p>
+        <p>Hann, Hamming, Blackman, Blackman-Harris, Kaiser, Tukey, Slepian DPSS and custom sample windows.</p>
       </div>
       <div class="decl-list">
         <article class="decl" id="decl-window-check_cola">
@@ -303,6 +392,39 @@
           <p class="decl-doc">Evaluate <code>n</code> samples of <code>kind</code>; <code>periodic=true</code> divides by <code>n</code> (DFT-even) instead of <code>n - 1</code>.</p>
           </div>
         </article>
+        <article class="decl" id="decl-window-hamming">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">hamming</code>
+            <a class="decl-anchor" href="#decl-window-hamming" aria-label="Permalink to hamming">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn hamming(Int32, periodic? : Bool) -&gt; Array[Double]</pre>
+          <p class="decl-doc">Symmetric or periodic Hamming window of <code>n</code> samples.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-window-hann">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">hann</code>
+            <a class="decl-anchor" href="#decl-window-hann" aria-label="Permalink to hann">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn hann(Int32, periodic? : Bool) -&gt; Array[Double]</pre>
+          <p class="decl-doc">Symmetric (<code>periodic=false</code>) or DFT-even (<code>periodic=true</code>) Hann window of <code>n</code> samples.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-window-kaiser">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">kaiser</code>
+            <a class="decl-anchor" href="#decl-window-kaiser" aria-label="Permalink to kaiser">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn kaiser(Int32, Double, periodic? : Bool) -&gt; Array[Double]</pre>
+          <p class="decl-doc">Symmetric or periodic Kaiser window of <code>n</code> samples with shape parameter <code>beta</code>.</p>
+          </div>
+        </article>
         <article class="decl" id="decl-window-WindowKind">
           <div class="decl-head">
             <span class="decl-kind kind-enum">enum</span>
@@ -330,11 +452,11 @@
     <section class="bay api-pkg" id="pkg-filter">
       <div class="bay-head">
         <span class="bay-title">moonbitstack/moondsp/filter</span>
-        <span class="count-chip">28 declarations</span>
+        <span class="count-chip">37 declarations</span>
       </div>
       <div class="pkg-intro">
         <h2>FIR, IIR and biquad filters</h2>
-        <p>Windowed-sinc FIR design, Butterworth SOS cascades, biquad sections, convolution, correlation and zero-phase filtering.</p>
+        <p>Windowed-sinc and Parks-McClellan Remez FIR design, ZPK/SOS IIR cascades, full Audio EQ biquads, Jury stability checks, convolution and zero-phase filtering.</p>
       </div>
       <div class="decl-list">
         <article class="decl" id="decl-filter-bessel_sos">
@@ -345,7 +467,18 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn bessel_sos(Int32, Double, mode? : BandMode) -&gt; Array[SosSection]</pre>
-          <p class="decl-doc">Bessel-Thomson maximally flat group-delay IIR filter (orders 1-4 exact tables, higher cascaded).</p>
+          <p class="decl-doc">Bessel-Thomson maximally flat group-delay IIR filter.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-filter-biquad_allpass">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">biquad_allpass</code>
+            <a class="decl-anchor" href="#decl-filter-biquad_allpass" aria-label="Permalink to biquad_allpass">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn biquad_allpass(Double, q? : Double) -&gt; SosSection</pre>
+          <p class="decl-doc">Second-order all-pass phase-shifting biquad.</p>
           </div>
         </article>
         <article class="decl" id="decl-filter-biquad_bandpass">
@@ -370,6 +503,17 @@
           <p class="decl-doc">Second-order high-pass biquad designed with the Audio EQ Cookbook formulas.</p>
           </div>
         </article>
+        <article class="decl" id="decl-filter-biquad_highshelf">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">biquad_highshelf</code>
+            <a class="decl-anchor" href="#decl-filter-biquad_highshelf" aria-label="Permalink to biquad_highshelf">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn biquad_highshelf(Double, Double, q? : Double) -&gt; SosSection</pre>
+          <p class="decl-doc">Second-order high-shelf EQ biquad with gain <code>gain_db</code> dB and slope/Q factor <code>q</code>.</p>
+          </div>
+        </article>
         <article class="decl" id="decl-filter-biquad_lowpass">
           <div class="decl-head">
             <span class="decl-kind kind-fn">fn</span>
@@ -379,6 +523,39 @@
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn biquad_lowpass(Double, q? : Double) -&gt; SosSection</pre>
           <p class="decl-doc">Second-order low-pass biquad designed with the Audio EQ Cookbook formulas.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-filter-biquad_lowshelf">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">biquad_lowshelf</code>
+            <a class="decl-anchor" href="#decl-filter-biquad_lowshelf" aria-label="Permalink to biquad_lowshelf">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn biquad_lowshelf(Double, Double, q? : Double) -&gt; SosSection</pre>
+          <p class="decl-doc">Second-order low-shelf EQ biquad with gain <code>gain_db</code> dB and slope/Q factor <code>q</code>.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-filter-biquad_notch">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">biquad_notch</code>
+            <a class="decl-anchor" href="#decl-filter-biquad_notch" aria-label="Permalink to biquad_notch">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn biquad_notch(Double, q? : Double) -&gt; SosSection</pre>
+          <p class="decl-doc">Second-order band-stop (notch) biquad from the Audio EQ Cookbook.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-filter-biquad_peaking">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">biquad_peaking</code>
+            <a class="decl-anchor" href="#decl-filter-biquad_peaking" aria-label="Permalink to biquad_peaking">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn biquad_peaking(Double, Double, q? : Double) -&gt; SosSection</pre>
+          <p class="decl-doc">Second-order peaking EQ biquad with boost/cut <code>gain_db</code> dB.</p>
           </div>
         </article>
         <article class="decl" id="decl-filter-butter_lowpass_sos">
@@ -480,6 +657,17 @@
           <p class="decl-doc">Zero-phase forward-backward filtering through cascaded second-order sections using odd-reflection padding (matching <code>scipy.signal.sosfiltfilt</code>).</p>
           </div>
         </article>
+        <article class="decl" id="decl-filter-firls">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">firls</code>
+            <a class="decl-anchor" href="#decl-filter-firls" aria-label="Permalink to firls">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn firls(Int32, ArrayView[Double], ArrayView[Double], weight? : ArrayView[Double]) -&gt; Array[Double]</pre>
+          <p class="decl-doc">Least-squares linear-phase Type-I FIR filter design (<code>scipy.signal.firls</code> equivalent).</p>
+          </div>
+        </article>
         <article class="decl" id="decl-filter-firwin">
           <div class="decl-head">
             <span class="decl-kind kind-fn">fn</span>
@@ -513,6 +701,17 @@
           <p class="decl-doc">Numerical group delay <code>-d(phase)/dw</code> (in samples) for cascaded SOS sections.</p>
           </div>
         </article>
+        <article class="decl" id="decl-filter-kaiserord">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">kaiserord</code>
+            <a class="decl-anchor" href="#decl-filter-kaiserord" aria-label="Permalink to kaiserord">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn kaiserord(Double, Double) -&gt; (Int32, Double)</pre>
+          <p class="decl-doc">Kaiser window parameter estimation returning <code>(numtaps, beta)</code> matching <code>scipy.signal.kaiserord</code>.</p>
+          </div>
+        </article>
         <article class="decl" id="decl-filter-lfilter">
           <div class="decl-head">
             <span class="decl-kind kind-fn">fn</span>
@@ -535,6 +734,17 @@
           <p class="decl-doc">1D median filter with odd <code>kernel_size</code> (zero-padded boundaries, matching <code>scipy.signal.medfilt</code>).</p>
           </div>
         </article>
+        <article class="decl" id="decl-filter-phase_delay">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">phase_delay</code>
+            <a class="decl-anchor" href="#decl-filter-phase_delay" aria-label="Permalink to phase_delay">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn phase_delay(ArrayView[SosSection], wor_n? : Int32) -&gt; (Array[Double], Array[Double])</pre>
+          <p class="decl-doc">Numerical phase delay <code>-phase(w)/w</code> (in samples) for cascaded SOS sections.</p>
+          </div>
+        </article>
         <article class="decl" id="decl-filter-remez">
           <div class="decl-head">
             <span class="decl-kind kind-fn">fn</span>
@@ -543,7 +753,7 @@
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn remez(Int32, ArrayView[Double], ArrayView[Double], weight? : ArrayView[Double], iters? : Int32) -&gt; Array[Double]</pre>
-          <p class="decl-doc">Least-squares / Chebyshev-weighted equiripple linear-phase FIR design (Remez-style iteratively reweighted cosine fit for Type-I odd-length symmetric filters).</p>
+          <p class="decl-doc">True Parks-McClellan Remez extremal-exchange equiripple Type-I linear-phase FIR design. Uses barycentric Lagrange interpolation for exact deviation <code>delta</code> and alternating-sign local extrema exchange until the Chebyshev alternation condition holds on <code>m + 2</code> points.</p>
           </div>
         </article>
         <article class="decl" id="decl-filter-savgol_filter">
@@ -579,6 +789,17 @@
           <p class="decl-doc">Frequency response <code>(worN_radians, H(e^{jw}))</code> of cascaded second-order sections.</p>
           </div>
         </article>
+        <article class="decl" id="decl-filter-verify_sos_stable">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">verify_sos_stable</code>
+            <a class="decl-anchor" href="#decl-filter-verify_sos_stable" aria-label="Permalink to verify_sos_stable">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn verify_sos_stable(ArrayView[SosSection]) -&gt; Bool</pre>
+          <p class="decl-doc">Verifies every section in an SOS cascade lies strictly inside the Jury stability triangle: <code>|a2| &lt; 1 &amp;&amp; |a1| &lt; 1 + a2</code> (poles strictly inside unit circle).</p>
+          </div>
+        </article>
         <article class="decl" id="decl-filter-BandMode">
           <div class="decl-head">
             <span class="decl-kind kind-decl">decl</span>
@@ -608,8 +829,12 @@ pub(all) enum BandMode {
   buf : Array[Double]
   mut pos : Int32
 }
+pub fn FirStream::latency_samples(Self) -&gt; Int32
 pub fn FirStream::new(ArrayView[Double]) -&gt; Self
-pub fn FirStream::step(Self, Double) -&gt; Double</pre>
+pub fn FirStream::process_into(Self, ArrayView[Double], Array[Double]) -&gt; Int32
+pub fn FirStream::reset(Self) -&gt; Unit
+pub fn FirStream::step(Self, Double) -&gt; Double
+pub impl @spec.StreamProcessor for FirStream</pre>
           <p class="decl-doc">Stateful streaming FIR filter backed by a circular delay line.</p>
           </div>
         </article>
@@ -680,10 +905,13 @@ pub(all) struct SosSection {
   z1 : Array[Double]
   z2 : Array[Double]
 }
+pub fn SosStream::latency_samples(Self) -&gt; Int32
 pub fn SosStream::new(ArrayView[SosSection]) -&gt; Self
 pub fn SosStream::process(Self, ArrayView[Double]) -&gt; Array[Double]
+pub fn SosStream::process_into(Self, ArrayView[Double], Array[Double]) -&gt; Int32
 pub fn SosStream::reset(Self) -&gt; Unit
-pub fn SosStream::step(Self, Double) -&gt; Double</pre>
+pub fn SosStream::step(Self, Double) -&gt; Double
+pub impl @spec.StreamProcessor for SosStream</pre>
           <p class="decl-doc">Stateful streaming cascaded SOS filter processing one sample or chunk at a time.</p>
           </div>
         </article>
@@ -692,11 +920,11 @@ pub fn SosStream::step(Self, Double) -&gt; Double</pre>
     <section class="bay api-pkg" id="pkg-spectral">
       <div class="bay-head">
         <span class="bay-title">moonbitstack/moondsp/spectral</span>
-        <span class="count-chip">12 declarations</span>
+        <span class="count-chip">19 declarations</span>
       </div>
       <div class="pkg-intro">
         <h2>Time-frequency analysis</h2>
-        <p>STFT and ISTFT, periodogram and Welch spectral density, Hilbert envelope and polyphase resampling.</p>
+        <p>STFT and ISTFT, periodogram and Welch PSD, analytic Hilbert signal, phase unwrapping, peak detection and streaming Kaiser-sinc fractional resampling.</p>
       </div>
       <div class="decl-list">
         <article class="decl" id="decl-spectral-coherence">
@@ -739,8 +967,19 @@ pub fn SosStream::step(Self, Double) -&gt; Double</pre>
             <a class="decl-anchor" href="#decl-spectral-griffinlim" aria-label="Permalink to griffinlim">#</a>
           </div>
           <div class="decl-body">
-            <pre class="decl-sig" data-lang="mbti">pub fn griffinlim(ArrayView[Array[Double]], Int32, Int32, ArrayView[Double], iters? : Int32) -&gt; Array[Double]</pre>
-          <p class="decl-doc">Reconstructs a time-domain signal from a magnitude spectrogram via Griffin-Lim iteration.</p>
+            <pre class="decl-sig" data-lang="mbti">pub fn griffinlim(ArrayView[Array[Double]], Int32, Int32, ArrayView[Double], iters? : Int32, momentum? : Double) -&gt; Array[Double]</pre>
+          <p class="decl-doc">Reconstructs a time-domain signal from a magnitude spectrogram via fast Griffin-Lim iteration.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-spectral-hilbert_analytic">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">hilbert_analytic</code>
+            <a class="decl-anchor" href="#decl-spectral-hilbert_analytic" aria-label="Permalink to hilbert_analytic">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn hilbert_analytic(ArrayView[Double]) -&gt; Array[@moonnum.Complex]</pre>
+          <p class="decl-doc">Complex analytic signal <code>x_a = x + j * H(x)</code> computed via one-sided FFT weighting.</p>
           </div>
         </article>
         <article class="decl" id="decl-spectral-hilbert_envelope">
@@ -754,6 +993,28 @@ pub fn SosStream::step(Self, Double) -&gt; Double</pre>
           <p class="decl-doc">Instantaneous amplitude envelope of <code>x</code> via the analytic signal.</p>
           </div>
         </article>
+        <article class="decl" id="decl-spectral-instantaneous_frequency">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">instantaneous_frequency</code>
+            <a class="decl-anchor" href="#decl-spectral-instantaneous_frequency" aria-label="Permalink to instantaneous_frequency">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn instantaneous_frequency(ArrayView[Double], fs? : Double) -&gt; Array[Double]</pre>
+          <p class="decl-doc">Instantaneous frequency (Hertz) computed as the phase derivative divided by <code>2 * pi / fs</code>.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-spectral-instantaneous_phase">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">instantaneous_phase</code>
+            <a class="decl-anchor" href="#decl-spectral-instantaneous_phase" aria-label="Permalink to instantaneous_phase">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn instantaneous_phase(ArrayView[Double]) -&gt; Array[Double]</pre>
+          <p class="decl-doc">Unwrapped instantaneous phase (radians) of <code>x</code> from its analytic signal.</p>
+          </div>
+        </article>
         <article class="decl" id="decl-spectral-istft">
           <div class="decl-head">
             <span class="decl-kind kind-fn">fn</span>
@@ -762,7 +1023,7 @@ pub fn SosStream::step(Self, Double) -&gt; Double</pre>
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn istft(ArrayView[Array[@moonnum.Complex]], Int32, Int32, ArrayView[Double], length? : Int32) -&gt; Array[Double]</pre>
-          <p class="decl-doc">Inverse STFT with overlap-add normalisation; non-negative <code>length</code> trims the result to that many samples.</p>
+          <p class="decl-doc">Inverse STFT with overlap-add normalisation; non-negative <code>length</code> trims the result.</p>
           </div>
         </article>
         <article class="decl" id="decl-spectral-periodogram">
@@ -773,7 +1034,7 @@ pub fn SosStream::step(Self, Double) -&gt; Double</pre>
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn periodogram(ArrayView[Double], fs? : Double) -&gt; (Array[Double], Array[Double])</pre>
-          <p class="decl-doc">Hann-windowed periodogram estimate of one-sided power spectral density; returns frequency bins and PSD values.</p>
+          <p class="decl-doc">Hann-windowed periodogram estimate of one-sided power spectral density.</p>
           </div>
         </article>
         <article class="decl" id="decl-spectral-real_cepstrum">
@@ -787,6 +1048,17 @@ pub fn SosStream::step(Self, Double) -&gt; Double</pre>
           <p class="decl-doc">Real cepstrum <code>ifft(log(|fft(x)|)).real</code>.</p>
           </div>
         </article>
+        <article class="decl" id="decl-spectral-resample_fractional">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">resample_fractional</code>
+            <a class="decl-anchor" href="#decl-spectral-resample_fractional" aria-label="Permalink to resample_fractional">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn resample_fractional(ArrayView[Double], Double, taps_per_phase? : Int32, beta? : Double) -&gt; Array[Double]</pre>
+          <p class="decl-doc">Offline high-quality Kaiser-sinc fractional resampling by <code>ratio = out_rate / in_rate</code>.</p>
+          </div>
+        </article>
         <article class="decl" id="decl-spectral-resample_poly">
           <div class="decl-head">
             <span class="decl-kind kind-fn">fn</span>
@@ -796,6 +1068,17 @@ pub fn SosStream::step(Self, Double) -&gt; Double</pre>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn resample_poly(ArrayView[Double], Int32, Int32) -&gt; Array[Double]</pre>
           <p class="decl-doc">Rational resampling by the factor <code>up / down</code> using a Kaiser-windowed polyphase FIR.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-spectral-resample_sinc">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">resample_sinc</code>
+            <a class="decl-anchor" href="#decl-spectral-resample_sinc" aria-label="Permalink to resample_sinc">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn resample_sinc(ArrayView[Double], Int32, Int32, taps_per_phase? : Int32, beta? : Double) -&gt; Array[Double]</pre>
+          <p class="decl-doc">Offline exact rational Kaiser-sinc resampling by factor <code>up / down</code>.</p>
           </div>
         </article>
         <article class="decl" id="decl-spectral-stft">
@@ -809,6 +1092,17 @@ pub fn SosStream::step(Self, Double) -&gt; Double</pre>
           <p class="decl-doc">Short-time Fourier transform of <code>x</code>: frames of length <code>n_fft</code>, hop <code>hop_length</code>, multiplied by <code>win</code> and transformed with a one-sided real FFT.</p>
           </div>
         </article>
+        <article class="decl" id="decl-spectral-unwrap_phase">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">unwrap_phase</code>
+            <a class="decl-anchor" href="#decl-spectral-unwrap_phase" aria-label="Permalink to unwrap_phase">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn unwrap_phase(ArrayView[Double]) -&gt; Array[Double]</pre>
+          <p class="decl-doc">Unwraps phase jumps larger than <code>pi</code> into a continuous trajectory (matching <code>numpy.unwrap</code>).</p>
+          </div>
+        </article>
         <article class="decl" id="decl-spectral-welch">
           <div class="decl-head">
             <span class="decl-kind kind-fn">fn</span>
@@ -817,7 +1111,7 @@ pub fn SosStream::step(Self, Double) -&gt; Double</pre>
           </div>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn welch(ArrayView[Double], Int32, Int32, fs? : Double) -&gt; (Array[Double], Array[Double])</pre>
-          <p class="decl-doc">Welch averaged periodogram over Hann-windowed frames; returns frequencies and PSD values.</p>
+          <p class="decl-doc">Welch averaged periodogram over Hann-windowed frames.</p>
           </div>
         </article>
         <article class="decl" id="decl-spectral-PeakProps">
@@ -835,16 +1129,44 @@ pub fn SosStream::step(Self, Double) -&gt; Double</pre>
           <p class="decl-doc">Properties computed for each peak returned by <code>find_peaks</code>.</p>
           </div>
         </article>
+        <article class="decl" id="decl-spectral-Resampler">
+          <div class="decl-head">
+            <span class="decl-kind kind-struct">struct</span>
+            <code class="decl-name">Resampler</code>
+            <a class="decl-anchor" href="#decl-spectral-Resampler" aria-label="Permalink to Resampler">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub struct Resampler {
+  phases : Array[Array[Double]]
+  taps_per_phase : Int32
+  n_phases : Int32
+  mut ratio : Double
+  mut step_in : Double
+  ring : Array[Double]
+  mut pos : Int32
+  mut phase_acc : Double
+}
+pub fn Resampler::flush(Self, Array[Double]) -&gt; Unit
+pub fn Resampler::new(Double, taps_per_phase? : Int32, n_phases? : Int32, beta? : Double) -&gt; Self
+pub fn Resampler::process_chunk(Self, ArrayView[Double]) -&gt; Array[Double]
+pub fn Resampler::push_sample(Self, Double, Array[Double]) -&gt; Unit
+pub fn Resampler::rational(Int32, Int32, taps_per_phase? : Int32, n_phases? : Int32, beta? : Double) -&gt; Self
+pub fn Resampler::reset(Self) -&gt; Unit
+pub fn Resampler::set_ratio(Self, Double) -&gt; Unit
+pub impl @spec.StreamProcessor for Resampler</pre>
+          <p class="decl-doc">Flushes filter delay tail samples so output covers the full input duration.</p>
+          </div>
+        </article>
       </div>
     </section>
     <section class="bay api-pkg" id="pkg-acoustic">
       <div class="bay-head">
         <span class="bay-title">moonbitstack/moondsp/acoustic</span>
-        <span class="count-chip">21 declarations</span>
+        <span class="count-chip">36 declarations</span>
       </div>
       <div class="pkg-intro">
         <h2>Acoustic features</h2>
-        <p>Mel and MFCC features, delta coefficients, CQT, chromagram, pYIN pitch estimation, VAD, spectral gating and LPC.</p>
+        <p>Mel/MFCC/LFCC/Gammatone features, CMVN, delta coefficients, CQT, chromagram, pYIN pitch, ITU-R BS.1770-5 LUFS/true-peak metering, MCRA/MMSE-LSA denoising, hangover VAD and LPC.</p>
       </div>
       <div class="decl-list">
         <article class="decl" id="decl-acoustic-chroma_stft">
@@ -858,6 +1180,17 @@ pub fn SosStream::step(Self, Double) -&gt; Double</pre>
           <p class="decl-doc">12-bin chromagram derived from STFT magnitude spectrum mapped to pitch classes.</p>
           </div>
         </article>
+        <article class="decl" id="decl-acoustic-cmvn">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">cmvn</code>
+            <a class="decl-anchor" href="#decl-acoustic-cmvn" aria-label="Permalink to cmvn">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn cmvn(ArrayView[Array[Double]], variance? : Bool, eps? : Double) -&gt; Array[Array[Double]]</pre>
+          <p class="decl-doc">Cepstral Mean and Variance Normalization (CMVN) across time frames.</p>
+          </div>
+        </article>
         <article class="decl" id="decl-acoustic-cqt">
           <div class="decl-head">
             <span class="decl-kind kind-fn">fn</span>
@@ -869,6 +1202,17 @@ pub fn SosStream::step(Self, Double) -&gt; Double</pre>
           <p class="decl-doc">Constant-Q Transform (direct complex DFT kernel bank across log-spaced bins).</p>
           </div>
         </article>
+        <article class="decl" id="decl-acoustic-default_channel_weights">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">default_channel_weights</code>
+            <a class="decl-anchor" href="#decl-acoustic-default_channel_weights" aria-label="Permalink to default_channel_weights">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn default_channel_weights(Int32) -&gt; Array[Double]</pre>
+          <p class="decl-doc">Default BS.1770-5 channel weighting factors (L, R, C = 1.0; Ls, Rs = 1.41).</p>
+          </div>
+        </article>
         <article class="decl" id="decl-acoustic-delta">
           <div class="decl-head">
             <span class="decl-kind kind-fn">fn</span>
@@ -878,6 +1222,17 @@ pub fn SosStream::step(Self, Double) -&gt; Double</pre>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn delta(ArrayView[Array[Double]]) -&gt; Array[Array[Double]]</pre>
           <p class="decl-doc">First-order temporal difference of a feature matrix with edge replication.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-acoustic-denoise_wiener">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">denoise_wiener</code>
+            <a class="decl-anchor" href="#decl-acoustic-denoise_wiener" aria-label="Permalink to denoise_wiener">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn denoise_wiener(ArrayView[Double], n_fft? : Int32, hop_length? : Int32, mode? : DenoiseMode, gain_floor? : Double) -&gt; Array[Double]</pre>
+          <p class="decl-doc">Offline non-stationary Wiener / MMSE-LSA denoising wrapper.</p>
           </div>
         </article>
         <article class="decl" id="decl-acoustic-dwt2_haar">
@@ -902,6 +1257,17 @@ pub fn SosStream::step(Self, Double) -&gt; Double</pre>
           <p class="decl-doc">Single-level Haar discrete wavelet transform returning <code>(approximation, detail)</code>.</p>
           </div>
         </article>
+        <article class="decl" id="decl-acoustic-gammatone_filterbank">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">gammatone_filterbank</code>
+            <a class="decl-anchor" href="#decl-acoustic-gammatone_filterbank" aria-label="Permalink to gammatone_filterbank">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn gammatone_filterbank(Double, Int32, Int32, fmin? : Double, fmax? : Double) -&gt; Array[Array[Double]]</pre>
+          <p class="decl-doc">Auditory ERB-spaced 4th-order Gammatone magnitude filterbank (<code>n_bands</code> x <code>n_fft/2 + 1</code>).</p>
+          </div>
+        </article>
         <article class="decl" id="decl-acoustic-hz_to_mel">
           <div class="decl-head">
             <span class="decl-kind kind-fn">fn</span>
@@ -924,6 +1290,39 @@ pub fn SosStream::step(Self, Double) -&gt; Double</pre>
           <p class="decl-doc">Inverse single-level Haar transform from approximation and detail bands.</p>
           </div>
         </article>
+        <article class="decl" id="decl-acoustic-k_weighting_sos">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">k_weighting_sos</code>
+            <a class="decl-anchor" href="#decl-acoustic-k_weighting_sos" aria-label="Permalink to k_weighting_sos">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn k_weighting_sos(Double) -&gt; Array[@filter.SosSection]</pre>
+          <p class="decl-doc">Returns the two-stage BS.1770-5 K-weighting biquad cascade for any sample rate <code>fs</code>. Stage 1: high-frequency shelf pre-filter (+4 dB). Stage 2: RLB high-pass filter.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-acoustic-lfcc">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">lfcc</code>
+            <a class="decl-anchor" href="#decl-acoustic-lfcc" aria-label="Permalink to lfcc">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn lfcc(ArrayView[Double], Double, Int32, Int32, Int32, Int32, fmin? : Double, fmax? : Double) -&gt; Array[Array[Double]]</pre>
+          <p class="decl-doc">Linear-frequency cepstral coefficients (LFCC) using linearly spaced triangular filters followed by log compression and orthonormal Type-II DCT (matching <code>torchaudio.transforms.LFCC</code>).</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-acoustic-linear_filterbank">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">linear_filterbank</code>
+            <a class="decl-anchor" href="#decl-acoustic-linear_filterbank" aria-label="Permalink to linear_filterbank">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn linear_filterbank(Double, Int32, Int32, fmin? : Double, fmax? : Double) -&gt; Array[Array[Double]]</pre>
+          <p class="decl-doc">Linear triangular filterbank with <code>n_filters</code> rows and <code>n_fft / 2 + 1</code> columns.</p>
+          </div>
+        </article>
         <article class="decl" id="decl-acoustic-lpc">
           <div class="decl-head">
             <span class="decl-kind kind-fn">fn</span>
@@ -933,6 +1332,17 @@ pub fn SosStream::step(Self, Double) -&gt; Double</pre>
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn lpc(ArrayView[Double], Int32) -&gt; Array[Double]</pre>
           <p class="decl-doc">Linear Predictive Coding coefficients <code>[1.0, a_1, ..., a_order]</code> via Levinson-Durbin recursion over the biased autocorrelation sequence.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-acoustic-measure_lufs">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">measure_lufs</code>
+            <a class="decl-anchor" href="#decl-acoustic-measure_lufs" aria-label="Permalink to measure_lufs">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn measure_lufs(ArrayView[Array[Double]], sample_rate? : Double) -&gt; LoudnessReport</pre>
+          <p class="decl-doc">Offline ITU-R BS.1770-5 loudness measurement over planar multi-channel audio <code>[ch][sample]</code>.</p>
           </div>
         </article>
         <article class="decl" id="decl-acoustic-mel_filterbank">
@@ -1023,6 +1433,17 @@ pub fn SosStream::step(Self, Double) -&gt; Double</pre>
           <p class="decl-doc">Frame-wise spectral rolloff frequency (Hz) below which <code>roll_percent</code> of energy lies.</p>
           </div>
         </article>
+        <article class="decl" id="decl-acoustic-true_peak_dbtp">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">true_peak_dbtp</code>
+            <a class="decl-anchor" href="#decl-acoustic-true_peak_dbtp" aria-label="Permalink to true_peak_dbtp">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn true_peak_dbtp(ArrayView[Double]) -&gt; Double</pre>
+          <p class="decl-doc">Computes 4x oversampled inter-sample true peak in dBTP using a 4-phase Kaiser-sinc FIR.</p>
+          </div>
+        </article>
         <article class="decl" id="decl-acoustic-vad_segments">
           <div class="decl-head">
             <span class="decl-kind kind-fn">fn</span>
@@ -1056,6 +1477,103 @@ pub fn SosStream::step(Self, Double) -&gt; Double</pre>
           <p class="decl-doc">Frame-wise zero-crossing rate in <code>[0, 1]</code>.</p>
           </div>
         </article>
+        <article class="decl" id="decl-acoustic-DenoiseMode">
+          <div class="decl-head">
+            <span class="decl-kind kind-decl">decl</span>
+            <code class="decl-name">DenoiseMode</code>
+            <a class="decl-anchor" href="#decl-acoustic-DenoiseMode" aria-label="Permalink to DenoiseMode">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">#derive(Eq)
+pub(all) enum DenoiseMode {
+  Wiener
+  MmseLsa
+}</pre>
+          <p class="decl-doc">Gain suppression rule used by <code>DenoiseStream</code> and <code>denoise_wiener</code>.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-acoustic-DenoiseStream">
+          <div class="decl-head">
+            <span class="decl-kind kind-struct">struct</span>
+            <code class="decl-name">DenoiseStream</code>
+            <a class="decl-anchor" href="#decl-acoustic-DenoiseStream" aria-label="Permalink to DenoiseStream">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub struct DenoiseStream {
+  n_fft : Int32
+  hop_length : Int32
+  bins : Int32
+  mode : DenoiseMode
+  gain_floor : Double
+  alpha_dd : Double
+  win : Array[Double]
+  in_buf : Array[Double]
+  out_buf : Array[Double]
+  mut in_pos : Int32
+  mut out_read : Int32
+  noise_psd : Array[Double]
+  smooth_psd : Array[Double]
+  min_psd : Array[Double]
+  prev_gain_psd : Array[Double]
+  mut frame_idx : Int32
+}
+pub fn DenoiseStream::new(n_fft? : Int32, hop_length? : Int32, mode? : DenoiseMode, gain_floor? : Double, alpha_dd? : Double) -&gt; Self
+pub fn DenoiseStream::reset(Self) -&gt; Unit
+pub fn DenoiseStream::step(Self, Double) -&gt; Double
+pub impl @spec.StreamProcessor for DenoiseStream</pre>
+          <p class="decl-doc">Streaming non-stationary speech denoiser using MCRA noise estimation and Ephraim-Malah decision-directed prior SNR with MMSE-LSA or Wiener gain.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-acoustic-LoudnessReport">
+          <div class="decl-head">
+            <span class="decl-kind kind-decl">decl</span>
+            <code class="decl-name">LoudnessReport</code>
+            <a class="decl-anchor" href="#decl-acoustic-LoudnessReport" aria-label="Permalink to LoudnessReport">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">#derive(Eq, @debug.Debug)
+pub(all) struct LoudnessReport {
+  integrated_lufs : Double
+  short_term_lufs : Double
+  momentary_lufs : Double
+  lra_lu : Double
+  true_peak_dbtp : Double
+}</pre>
+          <p class="decl-doc">Summary loudness report complying with ITU-R BS.1770-5 and EBU Tech 3341/3342.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-acoustic-LufsMeter">
+          <div class="decl-head">
+            <span class="decl-kind kind-struct">struct</span>
+            <code class="decl-name">LufsMeter</code>
+            <a class="decl-anchor" href="#decl-acoustic-LufsMeter" aria-label="Permalink to LufsMeter">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub struct LufsMeter {
+  sample_rate : Double
+  channels : Int32
+  weights : Array[Double]
+  filters : Array[@filter.SosStream]
+  block_len : Int32
+  hop_len : Int32
+  ring : Array[Double]
+  mut ring_pos : Int32
+  mut ring_filled : Int32
+  mut hop_acc : Int32
+  mut block_sum : Double
+  mut block_count : Int32
+  block_energies : Array[Double]
+  short_energies : Array[Double]
+  mut peak_abs : Double
+}
+pub fn LufsMeter::new(sample_rate? : Double, channels? : Int32, weights? : Array[Double]) -&gt; Self
+pub fn LufsMeter::process_frame(Self, ArrayView[Double]) -&gt; Unit
+pub fn LufsMeter::report(Self) -&gt; LoudnessReport
+pub fn LufsMeter::reset(Self) -&gt; Unit
+pub impl @spec.StreamProcessor for LufsMeter</pre>
+          <p class="decl-doc">Computes the current ITU-R BS.1770-5 loudness summary.</p>
+          </div>
+        </article>
         <article class="decl" id="decl-acoustic-MelScale">
           <div class="decl-head">
             <span class="decl-kind kind-decl">decl</span>
@@ -1085,16 +1603,58 @@ pub(all) enum MelScale {
           <p class="decl-doc">Per-frame output from <code>pyin</code>.</p>
           </div>
         </article>
+        <article class="decl" id="decl-acoustic-VadState">
+          <div class="decl-head">
+            <span class="decl-kind kind-decl">decl</span>
+            <code class="decl-name">VadState</code>
+            <a class="decl-anchor" href="#decl-acoustic-VadState" aria-label="Permalink to VadState">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">#derive(Eq, @debug.Debug)
+pub(all) enum VadState {
+  Silence
+  Speech
+}</pre>
+          <p class="decl-doc">Voice Activity Detection state.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-acoustic-VadStream">
+          <div class="decl-head">
+            <span class="decl-kind kind-struct">struct</span>
+            <code class="decl-name">VadStream</code>
+            <a class="decl-anchor" href="#decl-acoustic-VadStream" aria-label="Permalink to VadStream">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub struct VadStream {
+  frame_len : Int32
+  energy_threshold : Double
+  sfm_threshold : Double
+  attack_frames : Int32
+  hangover_frames : Int32
+  buf : Array[Double]
+  mut pos : Int32
+  mut state : VadState
+  mut attack_cnt : Int32
+  mut hangover_cnt : Int32
+}
+pub fn VadStream::new(frame_len? : Int32, energy_threshold? : Double, sfm_threshold? : Double, attack_frames? : Int32, hangover_frames? : Int32) -&gt; Self
+pub fn VadStream::reset(Self) -&gt; Unit
+pub fn VadStream::state(Self) -&gt; VadState
+pub fn VadStream::step(Self, Double) -&gt; Double
+pub impl @spec.StreamProcessor for VadStream</pre>
+          <p class="decl-doc">Feeds one sample and returns <code>1.0</code> when currently in <code>Speech</code>, <code>0.0</code> in <code>Silence</code>.</p>
+          </div>
+        </article>
       </div>
     </section>
     <section class="bay api-pkg" id="pkg-wavelet">
       <div class="bay-head">
         <span class="bay-title">moonbitstack/moondsp/wavelet</span>
-        <span class="count-chip">14 declarations</span>
+        <span class="count-chip">18 declarations</span>
       </div>
       <div class="pkg-intro">
         <h2>Wavelet transforms</h2>
-        <p>Discrete and continuous wavelet transforms (Haar, Db2/4/6/8, Sym4, Coif2), 1D/2D multi-level decomposition, denoising and Morlet/Ricker CWT.</p>
+        <p>Discrete, stationary (à trous), wavelet packet and continuous wavelet transforms (Haar, Db2/4/6/8, Sym4, Coif2), 1D/2D multi-level decomposition, denoising and Morlet/Ricker CWT.</p>
       </div>
       <div class="decl-list">
         <article class="decl" id="decl-wavelet-cwt">
@@ -1161,6 +1721,39 @@ pub(all) enum MelScale {
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn idwt2(ArrayView[Array[Double]], ArrayView[Array[Double]], ArrayView[Array[Double]], ArrayView[Array[Double]], kind? : WaveletKind) -&gt; Array[Array[Double]]</pre>
           <p class="decl-doc">Exact inverse single-level 2D DWT from <code>(LL, LH, HL, HH)</code>.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-wavelet-iswt">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">iswt</code>
+            <a class="decl-anchor" href="#decl-wavelet-iswt" aria-label="Permalink to iswt">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn iswt(ArrayView[(Array[Double], Array[Double])], kind? : WaveletKind) -&gt; Array[Double]</pre>
+          <p class="decl-doc">Exact inverse of the undecimated 1D Stationary Wavelet Transform.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-wavelet-swt">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">swt</code>
+            <a class="decl-anchor" href="#decl-wavelet-swt" aria-label="Permalink to swt">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn swt(ArrayView[Double], kind? : WaveletKind, level? : Int32) -&gt; Array[(Array[Double], Array[Double])]</pre>
+          <p class="decl-doc">Undecimated 1D Stationary Wavelet Transform (*à trous* algorithm). Returns <code>[(cA_1, cD_1), ..., (cA_L, cD_L)]</code> with every band equal in length to <code>x</code>.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-wavelet-swt_denoise">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">swt_denoise</code>
+            <a class="decl-anchor" href="#decl-wavelet-swt_denoise" aria-label="Permalink to swt_denoise">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn swt_denoise(ArrayView[Double], kind? : WaveletKind, level? : Int32, mode? : ThresholdMode) -&gt; Array[Double]</pre>
+          <p class="decl-doc">Translation-invariant VisuShrink denoising via the undecimated SWT. Suppresses pseudo-Gibbs ringing near step edges compared to decimated <code>wavelet_denoise</code>.</p>
           </div>
         </article>
         <article class="decl" id="decl-wavelet-wavedec">
@@ -1268,16 +1861,36 @@ pub(all) enum WaveletKind {
           <p class="decl-doc">Supported orthogonal wavelet filter families.</p>
           </div>
         </article>
+        <article class="decl" id="decl-wavelet-WaveletPacket">
+          <div class="decl-head">
+            <span class="decl-kind kind-struct">struct</span>
+            <code class="decl-name">WaveletPacket</code>
+            <a class="decl-anchor" href="#decl-wavelet-WaveletPacket" aria-label="Permalink to WaveletPacket">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub struct WaveletPacket {
+  kind : WaveletKind
+  max_level : Int32
+  levels : Array[Array[Array[Double]]]
+}
+pub fn WaveletPacket::band_energies(Self, Int32) -&gt; Array[Double]
+pub fn WaveletPacket::best_basis_entropy(Self) -&gt; Double
+pub fn WaveletPacket::decompose(ArrayView[Double], kind? : WaveletKind, max_level? : Int32) -&gt; Self
+pub fn WaveletPacket::node(Self, Int32, Int32) -&gt; Array[Double]
+pub fn WaveletPacket::reconstruct_level(Self, Int32) -&gt; Array[Double]</pre>
+          <p class="decl-doc">Reconstructs the time-domain signal from all subbands at <code>level</code>.</p>
+          </div>
+        </article>
       </div>
     </section>
     <section class="bay api-pkg" id="pkg-laws">
       <div class="bay-head">
         <span class="bay-title">moonbitstack/moondsp/laws</span>
-        <span class="count-chip">5 declarations</span>
+        <span class="count-chip">13 declarations</span>
       </div>
       <div class="pkg-intro">
         <h2>Machine-checked laws</h2>
-        <p>Proof obligations for frame counts, bin counts, hop bounds, resampling lengths and Haar splitting.</p>
+        <p>Z3 proof obligations for frame counts, bin counts, hop bounds, Jury stability, Remez extremal counts, resampling bounds, phase unwrapping, LUFS blocks, SWT invariance and wavelet packet node counts.</p>
       </div>
       <div class="decl-list">
         <article class="decl" id="decl-laws-law_haar_even_len">
@@ -1302,6 +1915,39 @@ pub(all) enum WaveletKind {
           <p class="decl-doc">Hop length stays strictly positive and bounded by n_fft.</p>
           </div>
         </article>
+        <article class="decl" id="decl-laws-law_lufs_block_count">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">law_lufs_block_count</code>
+            <a class="decl-anchor" href="#decl-laws-law_lufs_block_count" aria-label="Permalink to law_lufs_block_count">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn law_lufs_block_count(Int32, Int32, Int32) -&gt; Bool</pre>
+          <p class="decl-doc">BS.1770-5 400 ms gating blocks at 100 ms hop have strictly positive count once signal &gt;= block_len.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-laws-law_phase_unwrap_step">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">law_phase_unwrap_step</code>
+            <a class="decl-anchor" href="#decl-laws-law_phase_unwrap_step" aria-label="Permalink to law_phase_unwrap_step">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn law_phase_unwrap_step(Int32) -&gt; Bool</pre>
+          <p class="decl-doc">Wrapped phase difference (scaled by <code>pi -&gt; 1000</code>) always lands in <code>[-1000, 1000]</code>.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-laws-law_remez_extremal_count">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">law_remez_extremal_count</code>
+            <a class="decl-anchor" href="#decl-laws-law_remez_extremal_count" aria-label="Permalink to law_remez_extremal_count">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn law_remez_extremal_count(Int32) -&gt; Bool</pre>
+          <p class="decl-doc">Parks-McClellan Remez exchange for odd Type-I length <code>n = 2*m + 1</code> requires exactly <code>m + 2</code> extremal points.</p>
+          </div>
+        </article>
         <article class="decl" id="decl-laws-law_resample_ratio_pos">
           <div class="decl-head">
             <span class="decl-kind kind-fn">fn</span>
@@ -1311,6 +1957,17 @@ pub(all) enum WaveletKind {
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn law_resample_ratio_pos(Int32, Int32, Int32) -&gt; Bool</pre>
           <p class="decl-doc">Polyphase resampling output length is non-negative for positive up/down factors.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-laws-law_resample_stream_bound">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">law_resample_stream_bound</code>
+            <a class="decl-anchor" href="#decl-laws-law_resample_stream_bound" aria-label="Permalink to law_resample_stream_bound">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn law_resample_stream_bound(Int32, Int32, Int32) -&gt; Bool</pre>
+          <p class="decl-doc">Polyphase <code>up / down</code> streaming chunk produces at most <code>ceil(chunk * up / down) + 1</code> samples.</p>
           </div>
         </article>
         <article class="decl" id="decl-laws-law_rfft_bin_count">
@@ -1324,6 +1981,28 @@ pub(all) enum WaveletKind {
           <p class="decl-doc">Real-to-complex FFT produces n_fft / 2 + 1 non-redundant frequency bins.</p>
           </div>
         </article>
+        <article class="decl" id="decl-laws-law_sos_jury_stable">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">law_sos_jury_stable</code>
+            <a class="decl-anchor" href="#decl-laws-law_sos_jury_stable" aria-label="Permalink to law_sos_jury_stable">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn law_sos_jury_stable(Int32, Int32) -&gt; Bool</pre>
+          <p class="decl-doc">Jury stability triangle for a normalized second-order section (scaled by 1000): <code>|a2| &lt; 1000 &amp;&amp; |a1| &lt; 1000 + a2</code> guarantees <code>1 + a2 &gt; 0</code> and <code>-1000 &lt; a2 &lt; 1000</code>.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-laws-law_stft_cover_len">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">law_stft_cover_len</code>
+            <a class="decl-anchor" href="#decl-laws-law_stft_cover_len" aria-label="Permalink to law_stft_cover_len">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn law_stft_cover_len(Int32, Int32, Int32) -&gt; Bool</pre>
+          <p class="decl-doc">Synthesized STFT length <code>(frames - 1) * hop + n_fft</code> covers the signal up to the final partial hop.</p>
+          </div>
+        </article>
         <article class="decl" id="decl-laws-law_stft_frame_count">
           <div class="decl-head">
             <span class="decl-kind kind-fn">fn</span>
@@ -1333,6 +2012,28 @@ pub(all) enum WaveletKind {
           <div class="decl-body">
             <pre class="decl-sig" data-lang="mbti">pub fn law_stft_frame_count(Int32, Int32, Int32) -&gt; Bool</pre>
           <p class="decl-doc">STFT frame count is at least 1 when signal length &gt;= n_fft and hop &gt; 0.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-laws-law_swt_len_invariant">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">law_swt_len_invariant</code>
+            <a class="decl-anchor" href="#decl-laws-law_swt_len_invariant" aria-label="Permalink to law_swt_len_invariant">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn law_swt_len_invariant(Int32, Int32, Int32, Int32) -&gt; Bool</pre>
+          <p class="decl-doc">Undecimated stationary wavelet transform preserves exact signal length across decomposition steps.</p>
+          </div>
+        </article>
+        <article class="decl" id="decl-laws-law_wp_node_count">
+          <div class="decl-head">
+            <span class="decl-kind kind-fn">fn</span>
+            <code class="decl-name">law_wp_node_count</code>
+            <a class="decl-anchor" href="#decl-laws-law_wp_node_count" aria-label="Permalink to law_wp_node_count">#</a>
+          </div>
+          <div class="decl-body">
+            <pre class="decl-sig" data-lang="mbti">pub fn law_wp_node_count(Int32) -&gt; Bool</pre>
+          <p class="decl-doc">Full binary wavelet packet tree doubles subband count at each decomposition level (<code>1..1024</code>).</p>
           </div>
         </article>
       </div>
@@ -1366,7 +2067,7 @@ pub(all) enum WaveletKind {
         </div>
       </div>
       <div class="foot-base">
-        <span>Build <span data-fact="version">v0.1.7</span> · <span data-fact="packages">7</span> packages · <span data-fact="declarations">100</span> declarations</span>
+        <span>Build <span data-fact="version">v0.2.0</span> · <span data-fact="packages">8</span> packages · <span data-fact="declarations">150</span> declarations</span>
         <span>API reference</span>
       </div>
     </div>

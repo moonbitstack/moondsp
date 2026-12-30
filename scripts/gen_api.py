@@ -19,12 +19,13 @@ SRC = ROOT / "src"
 
 PACKAGES = [
     ("", "Facade", "One-line entry points for the common pipeline steps, re-exported for callers who import only the root package."),
-    ("window", "Spectral windows", "Hann, Hamming, Blackman, Blackman-Harris, Kaiser, Tukey and custom sample windows."),
-    ("filter", "FIR, IIR and biquad filters", "Windowed-sinc FIR design, Butterworth SOS cascades, biquad sections, convolution, correlation and zero-phase filtering."),
-    ("spectral", "Time-frequency analysis", "STFT and ISTFT, periodogram and Welch spectral density, Hilbert envelope and polyphase resampling."),
-    ("acoustic", "Acoustic features", "Mel and MFCC features, delta coefficients, CQT, chromagram, pYIN pitch estimation, VAD, spectral gating and LPC."),
-    ("wavelet", "Wavelet transforms", "Discrete and continuous wavelet transforms (Haar, Db2/4/6/8, Sym4, Coif2), 1D/2D multi-level decomposition, denoising and Morlet/Ricker CWT."),
-    ("laws", "Machine-checked laws", "Proof obligations for frame counts, bin counts, hop bounds, resampling lengths and Haar splitting."),
+    ("spec", "Contracts and configuration", "Shared Refused error type, DspConfig with @moonknob three-tier resolution, and open StreamProcessor trait."),
+    ("window", "Spectral windows", "Hann, Hamming, Blackman, Blackman-Harris, Kaiser, Tukey, Slepian DPSS and custom sample windows."),
+    ("filter", "FIR, IIR and biquad filters", "Windowed-sinc and Parks-McClellan Remez FIR design, ZPK/SOS IIR cascades, full Audio EQ biquads, Jury stability checks, convolution and zero-phase filtering."),
+    ("spectral", "Time-frequency analysis", "STFT and ISTFT, periodogram and Welch PSD, analytic Hilbert signal, phase unwrapping, peak detection and streaming Kaiser-sinc fractional resampling."),
+    ("acoustic", "Acoustic features", "Mel/MFCC/LFCC/Gammatone features, CMVN, delta coefficients, CQT, chromagram, pYIN pitch, ITU-R BS.1770-5 LUFS/true-peak metering, MCRA/MMSE-LSA denoising, hangover VAD and LPC."),
+    ("wavelet", "Wavelet transforms", "Discrete, stationary (à trous), wavelet packet and continuous wavelet transforms (Haar, Db2/4/6/8, Sym4, Coif2), 1D/2D multi-level decomposition, denoising and Morlet/Ricker CWT."),
+    ("laws", "Machine-checked laws", "Z3 proof obligations for frame counts, bin counts, hop bounds, Jury stability, Remez extremal counts, resampling bounds, phase unwrapping, LUFS blocks, SWT invariance and wavelet packet node counts."),
 ]
 ORDER = [name for name, _, _ in PACKAGES]
 DESCRIPTIONS = {name: (title, blurb) for name, title, blurb in PACKAGES}
